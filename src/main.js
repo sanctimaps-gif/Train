@@ -200,5 +200,11 @@ class Game {
   }
 }
 
+// outils de test (mode développement uniquement)
+if (import.meta.env?.DEV) {
+  import('three').then((m) => { window.__THREE = m; });
+  import('three/examples/jsm/exporters/GLTFExporter.js').then((m) => { window.__GLTFExporter = m; });
+}
+
 const game = new Game();
 game.init().catch((e) => { console.error(e); document.body.append(`Erreur d'initialisation : ${e.message}`); });

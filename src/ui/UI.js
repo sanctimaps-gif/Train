@@ -407,7 +407,7 @@ export class UI {
       h('button', { onclick: () => g.buyTrain() }, `🚆 Acheter un automoteur (${fmtMoney(PRICES['ter-3'])})`),
       h('button', { onclick: () => g.saveGame('manuelle') }, '💾 Sauvegarder'));
     this.hud.replaceChildren(top, trains, missions, cams, env);
-    this.hudRefs = { top, trains, missions, cams, hour, world, mode };
+    this.hudRefs = { top, trains, missions, cams, hour, season: envSeason, world, mode };
     this.updateHud();
   }
 
@@ -421,6 +421,7 @@ export class UI {
     r.top.querySelectorAll('[data-speed]').forEach((b) => b.classList.toggle('active', (+b.dataset.speed === 0 && e.paused) || (!e.paused && +b.dataset.speed === e.simSpeed)));
     r.cams.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b.dataset.cam === e.cameraSystem.mode));
     if (document.activeElement !== r.hour) r.hour.value = world.time.hour;
+    if (r.season && document.activeElement !== r.season) r.season.value = world.seasons.season;
     r.trains.replaceChildren(h('h4', {}, 'Trains'), ...world.ops.services.map((s) => {
       const t = s.train;
       const tv = world.trainVisuals.find((v) => v.train === t);

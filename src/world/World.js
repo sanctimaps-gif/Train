@@ -316,7 +316,7 @@ export class World {
     for (const [slot, list] of lists) {
       const isTree = slot.startsWith('vegetation/') && !slot.includes('rock');
       const layer = new InstancedSlotLayer(this.engine.registry, slot, list, {
-        cellSize: 220, lodSlot: isTree ? slot : undefined, lodParams: { lod: 'low' }, lodDistance: lodDist, maxDistance: 5000,
+        cellSize: 420, lodSlot: isTree ? slot : undefined, lodParams: { lod: 'low' }, lodDistance: lodDist, maxDistance: 5000,
       });
       this.layers.push(layer);
       this.root.add(layer.group);
@@ -448,6 +448,7 @@ export class World {
   /** Pas de simulation (temps de jeu). */
   simulate(dt) {
     this.simTime += dt;
+    this.time.update(dt); // l'horloge suit exactement le temps simulé
     this.ops.weatherFactor = this.weather.adhesionFactor;
     this.ops.update(dt);
     const trains = this.ops.services.map((s) => s.train);
@@ -468,7 +469,6 @@ export class World {
 
   /** Mise à jour visuelle (temps réel). */
   update(dt, simDt, camera) {
-    this.time.update(simDt);
     SFX.uTime.value += dt;
     const sunDir = new THREE.Vector3(...this.time.sunDirection());
     const moonDir = new THREE.Vector3(...this.time.moonDirection());
