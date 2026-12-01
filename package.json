@@ -1,0 +1,24 @@
+{
+  "name": "railway-empire-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Simulateur ferroviaire 3D (Three.js) — construction, transport et gestion.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check:assets": "node tools/check-assets.mjs",
+    "postinstall": "node tools/copy-decoders.mjs",
+    "predev": "node tools/copy-decoders.mjs",
+    "prebuild": "node tools/copy-decoders.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}
