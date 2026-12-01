@@ -52,6 +52,7 @@ export class CameraSystem {
     this.mode = mode;
     this.target = target;
     this.lookYaw = 0; this.lookPitch = 0;
+    this._sideSign = undefined;
     const orbit = mode === 'free' || mode === 'aerial';
     this.controls.enabled = orbit;
     if (orbit && target) {
@@ -87,7 +88,12 @@ export class CameraSystem {
       }
       case 'side': {
         const right = new THREE.Vector3().setFromMatrixColumn(leadM, 2).multiplyScalar(dirSign);
-        pos = center.clone().addScaledVector(right, 13 + t.length * 0.12).add(new THREE.Vector3(0, 3.2, 0)).addScaledVector(fwd, -4);
+        const off = 13 + t.length * 0.12;
+        // côté dégagé : on évite les bâtiments (gare, maisons)
+        const blocked = (p) => this.colliders.some((c) => c.box.clone().expandByScalar(2).containsPoint(p));
+        const cand = (s) => center.clone().addScaledVector(right, s * off).add(new THREE.Vector3(0, 3.2, 0)).addScaledVector(fwd, -4);
+        if (this._sideSign === undefined || blocked(cand(this._sideSign))) this._sideSign = blocked(cand(1)) ? -1 : 1;
+        pos = cand(this._sideSign);
         look = center.clone().add(new THREE.Vector3(0, 2, 0));
         break;
       }

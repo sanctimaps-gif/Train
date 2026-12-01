@@ -348,7 +348,7 @@ export class World {
     this.root.add(visual.group);
     this.trainVisuals.push(visual);
     // projecteur avant (nuit, tunnels)
-    const spot = new THREE.SpotLight(0xfff2d8, 0, 220, 0.32, 0.5, 1.2);
+    const spot = new THREE.SpotLight(0xfff2d8, 0, 180, 0.3, 0.55, 2);
     spot.castShadow = false;
     this.root.add(spot, spot.target);
     visual.spot = spot;
@@ -504,7 +504,7 @@ export class World {
       const ahead = new THREE.Vector3(sgn * (L / 2 + 40), -2, 0).applyMatrix4(m);
       const inTunnel = this._inTunnel(t);
       tv.spot.position.copy(front); tv.spot.target.position.copy(ahead); tv.spot.target.updateMatrixWorld();
-      tv.spot.intensity = Math.max(night, inTunnel ? 1 : 0) * 600;
+      tv.spot.intensity = Math.max(night, inTunnel ? 1 : 0) * 2500; // décroissance physique (1/d²)
       const svc = this.ops.services.find((s) => s.train === t);
       const mid = new THREE.Vector3(...t.path.frameAt(t.s - t.length / 2).position);
       this.engine.audio.updateTrain(t.id, { position: mid, speed: t.speed, throttle: t.physics.throttle, brake: t.physics.brake, inTunnel, diesel: t.vehicles[0].stock.category === 'locomotive-diesel' });
