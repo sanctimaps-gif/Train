@@ -264,7 +264,7 @@ registerPlaceholder('tree', (p, ctx) => {
   top.translate(trunkTop.x, trunkTop.y + H * 0.42, trunkTop.z);
   crown.push(top);
   g.add(mesh(merge(wood), M(ctx, 'bark'), 'trunk'));
-  g.add(mesh(merge(crown), M(ctx, 'leaves'), 'leaves'));
+  g.add(mesh(merge(crown), M(ctx, fruit ? 'blossomLeaves' : 'leaves'), 'leaves'));
   return g;
 });
 

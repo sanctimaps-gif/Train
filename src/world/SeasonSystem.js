@@ -18,10 +18,10 @@ const CROPS = {
 };
 
 export const SEASONS = {
-  printemps: { leafA: 0x6f9e3a, leafB: 0x86b04a, leafC: 0x5d8f34, density: 0.92, blossom: 1, grass: 0x8fbf55, dry: 0.0, flowers: 1, snow: 0 },
-  'été': { leafA: 0x4c7a2a, leafB: 0x3f6b25, leafC: 0x5d8a32, density: 1.0, blossom: 0, grass: 0x8eac52, dry: 0.35, flowers: 0.25, snow: 0 },
-  automne: { leafA: 0xc8742a, leafB: 0xd9a531, leafC: 0xa8402a, density: 0.62, blossom: 0, grass: 0x8f9a55, dry: 0.45, flowers: 0, snow: 0 },
-  hiver: { leafA: 0x6b5a40, leafB: 0x7a6040, leafC: 0x5a4a35, density: 0.0, blossom: 0, grass: 0x7d8a60, dry: 0.55, flowers: 0, snow: 0.0 },
+  printemps: { leafA: 0x6f9e3a, leafB: 0x86b04a, leafC: 0x5d8f34, density: 0.95, blossom: 1, grass: 0x86c04e, dry: 0.0, flowers: 1, snow: 0 },
+  'été': { leafA: 0x4c7a2a, leafB: 0x3f6b25, leafC: 0x5d8a32, density: 1.0, blossom: 0, grass: 0x7fa548, dry: 0.4, flowers: 0.25, snow: 0 },
+  automne: { leafA: 0xc8742a, leafB: 0xd9a531, leafC: 0xa8402a, density: 0.62, blossom: 0, grass: 0x7d8a48, dry: 0.6, flowers: 0, snow: 0 },
+  hiver: { leafA: 0x6b5a40, leafB: 0x7a6040, leafC: 0x5a4a35, density: 0.0, blossom: 0, grass: 0x6f7a55, dry: 0.7, flowers: 0, snow: 0.0 },
 };
 
 export class SeasonSystem {

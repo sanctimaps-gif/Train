@@ -87,7 +87,13 @@ export class TerrainModel {
       const m = c.mountain;
       const dir = (x * m.dir[0] + z * m.dir[1]);
       const t = smoothstep(m.start, m.start + m.ramp, dir);
-      if (t > 0) h += t * (n.ridged(x / m.scale, z / m.scale, 6) * m.height + m.height * 0.25 * t);
+      if (t > 0) {
+        // massifs lisses à grande échelle + crêtes en détail : silhouettes alpines
+        const wx = x + n.fbm(x / 3000, z / 3000, 2) * 700, wz = z + n.fbm(z / 3000 + 7, x / 3000, 2) * 700;
+        const massif = Math.max(0, n.fbm(wx / (m.scale * 2.4), wz / (m.scale * 2.4), 3) * 0.7 + 0.5);
+        const ridge = n.ridged(wx / m.scale, wz / m.scale, 4, 2.0, 0.45);
+        h += t * m.height * (0.25 * t + 1.1 * Math.pow(massif, 1.5) * (0.55 + 0.6 * ridge));
+      }
     }
     return h;
   }
@@ -219,7 +225,9 @@ export function createTerrainMaterial(textures) {
       vec2 tuv = vTerrPos.xz;
       // anti-répétition : deux échelles mélangées
       vec3 g1 = texture2D(tGrass, tuv / 6.0).rgb, g2 = texture2D(tGrass, tuv / 23.0 + 0.37).rgb;
-      vec3 grassC = mix(g1, g2, 0.45) * 1.25 * mix(uGrassTint, uDryTint, uDryness * (0.6 + 0.4 * g2.g));
+      // la teinte saisonnière pilote la couleur ; la texture apporte le détail
+      float gl = dot(mix(g1, g2, 0.45), vec3(0.3, 0.59, 0.11));
+      vec3 grassC = gl * 2.3 * mix(uGrassTint, uDryTint, uDryness * (0.5 + 0.5 * smoothstep(0.3, 0.7, g2.g)));
       vec3 rockC = texture2D(tRock, tuv / 9.0).rgb * 1.1;
       vec3 dirtC = texture2D(tDirt, tuv / 7.0).rgb * 1.1;
       // parcelles : couleur de culture + sillons orientés
@@ -231,8 +239,14 @@ export function createTerrainMaterial(textures) {
       float rowAmt = (ci == 3 || ci == 5 || ci == 6) ? 0.35 : 0.12;
       vec3 fieldC = crop * (1.0 - rowAmt + rowAmt * rows) * (0.85 + 0.3 * g2.r) * mix(vec3(1.0), dirtC * 1.4, ci == 3 ? 0.6 : 0.0);
       // fleurs des prés (jaune, blanc) au printemps
-      float fl = step(0.82, fract(sin(dot(floor(vTerrPos.xz * 2.5), vec2(12.9898, 78.233))) * 43758.5453)) * uFlowers * vBiome.x;
-      grassC = mix(grassC, vec3(0.95, 0.85, 0.2), fl * 0.7);
+      // petites fleurs rondes et clairsemées (pissenlits, pâquerettes), uniquement de près
+      vec2 fc = vTerrPos.xz * 6.0;
+      float fr = fract(sin(dot(floor(fc), vec2(12.9898, 78.233))) * 43758.5453);
+      float patchN = texture2D(tGrass, tuv / 60.0).g;
+      float fl = step(0.985 - patchN * 0.04, fr) * smoothstep(0.42, 0.2, length(fract(fc) - 0.5)) * uFlowers * vBiome.x;
+      fl *= 1.0 - smoothstep(25.0, 60.0, length(vTerrPos - cameraPosition));
+      vec3 flowerC = fract(fr * 13.7) > 0.5 ? vec3(0.95, 0.82, 0.15) : vec3(0.95, 0.95, 0.9);
+      grassC = mix(grassC, flowerC, fl);
       vec4 w = vBiome / max(0.001, vBiome.x + vBiome.y + vBiome.z + vBiome.w);
       vec3 col = grassC * w.x + fieldC * w.y + rockC * w.z + dirtC * w.w;
       vec4 sampledDiffuseColor = vec4(col, 1.0);
@@ -240,7 +254,7 @@ export function createTerrainMaterial(textures) {
     `);
   };
   mat.customProgramCacheKey = () => 'terrain-v1';
-  return patchMaterial(mat, { snowBias: 0.05 });
+  return patchMaterial(mat, { snowBias: 0.05, wetGloss: 0.55 });
 }
 
 /**

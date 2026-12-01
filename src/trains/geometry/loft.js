@@ -21,10 +21,14 @@ export function bodyProfile(s) {
   pts.push([w - rb, yb, 'under']);
   for (let i = 1; i <= 2; i++) { const a = -Math.PI / 2 + (i / 2) * Math.PI / 2; pts.push([w - rb + Math.cos(a) * rb, yb + rb + Math.sin(a) * rb, 'skirt']); }
   // flanc : niveaux fixes en fraction de hauteur -> lignes de découpe nettes
-  for (const [f, tag] of s.bands) {
-    const y = yb + f * h;
-    if (y > yb + rb && y < sideTop) pts.push([w * (1 - 0.015 * (1 - f)), y, tag]);
-  }
+  // nombre de points constant pour toutes les sections (exigé par le loft) :
+  // les niveaux hors du flanc sont ramenés dans l'intervalle, en ordre croissant
+  const lo = yb + rb, hi = sideTop, nb = s.bands.length;
+  s.bands.forEach(([f, tag], k) => {
+    const eps = (hi - lo) * 0.002;
+    const y = Math.min(hi - eps * (nb - k), Math.max(lo + eps * (k + 1), yb + f * h));
+    pts.push([w * (1 - 0.015 * (1 - f)), y, tag]);
+  });
   pts.push([w, sideTop, 'upper']);
   for (let i = 1; i <= 5; i++) {
     const a = (i / 5) * Math.PI / 2;

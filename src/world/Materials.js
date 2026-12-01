@@ -29,6 +29,21 @@ export class MaterialLibrary {
     return m;
   }
 
+  /** Revêtement de tunnel : seuls les éclairages directs (projecteurs, lampes, soleil aux têtes) l'éclairent. */
+  tunnelLining() {
+    if (this.cache.has('tunnelLining')) return this.cache.get('tunnelLining');
+    const m = this._tex('stonewall', { repeat: [0.25, 0.25], color: 0x8a857c, roughness: 0.95, normalScale: 1.2 });
+    m.side = THREE.DoubleSide;
+    m.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.indirectDiffuse *= 0.04; reflectedLight.indirectSpecular *= 0.04;`);
+    };
+    m.customProgramCacheKey = () => 'tunnel-lining';
+    m.name = 'tunnelLining';
+    this.cache.set('tunnelLining', m);
+    return m;
+  }
+
   _tex(set, opts) { return this.textures.material(set, opts); }
 
   _make(name) {
@@ -43,10 +58,10 @@ export class MaterialLibrary {
       case 'plaster': return patchMaterial(this._tex('plaster', { repeat: [0.25, 0.25], roughness: 0.95 }));
       case 'stone': return patchMaterial(this._tex('stonewall', { repeat: [0.2, 0.2], roughness: 0.9, normalScale: 1.4 }));
       case 'stoneDark': return patchMaterial(this._tex('stonewall', { repeat: [0.2, 0.2], color: 0x9a948a, roughness: 0.9, normalScale: 1.4 }));
-      case 'roofTiles': return patchMaterial(this._tex('rooftiles', { repeat: [0.35, 0.5], roughness: 0.75, normalScale: 1.3 }), { snowBias: 0.2 });
+      case 'roofTiles': return patchMaterial(this._tex('rooftiles', { repeat: [0.35, 0.5], roughness: 0.75, normalScale: 1.3 }), { snowBias: 0.2, wetGloss: 0.3 });
       case 'slate': return patchMaterial(this._tex('slate', { repeat: [0.4, 0.5], roughness: 0.55 }), { snowBias: 0.2 });
       case 'concrete': return patchMaterial(this._tex('concrete', { repeat: [0.25, 0.25], roughness: 0.9 }));
-      case 'platform': return patchMaterial(this._tex('asphalt', { repeat: [0.2, 0.2], color: 0x9d9a95, roughness: 0.92 }));
+      case 'platform': return patchMaterial(this._tex('concrete', { repeat: [0.3, 0.3], color: 0xc9c4ba, roughness: 0.9 }), { wetGloss: 0.25 });
       case 'asphalt': return patchMaterial(this._tex('asphalt', { repeat: [0.15, 0.15], roughness: 0.95 }));
       case 'wood': return patchMaterial(this._tex('wood', { repeat: [0.5, 0.5], roughness: 0.85 }));
       case 'woodDark': return patchMaterial(this._tex('wood', { repeat: [0.5, 0.5], color: 0x6a5240, roughness: 0.85 }));
@@ -63,6 +78,7 @@ export class MaterialLibrary {
       case 'rust': return patchMaterial(this._tex('metal', { repeat: [1, 1], color: 0x7a4a32, roughness: 0.8, metalness: 0.4 }));
       case 'bark': return patchMaterial(this._tex('bark', { repeat: [1, 2], roughness: 1 }), { wind: 0.25, snowBias: -0.1 });
       case 'leaves': return patchMaterial(S({ color: 0xffffff, roughness: 0.82, side: THREE.DoubleSide }), { wind: 1, leaves: true, snowBias: 0.15 });
+      case 'blossomLeaves': return patchMaterial(S({ color: 0xffffff, roughness: 0.82, side: THREE.DoubleSide }), { wind: 1, leaves: true, blossom: true, snowBias: 0.15 });
       case 'needles': return patchMaterial(S({ color: 0x2f4a2c, roughness: 0.9 }), { wind: 0.5, snowBias: 0.3 });
       case 'bushLeaves': return patchMaterial(S({ color: 0xffffff, roughness: 0.85 }), { wind: 0.6, leaves: true, snowBias: 0.2 });
       case 'rock': return patchMaterial(this._tex('rock', { repeat: [0.3, 0.3], roughness: 0.9, normalScale: 1.5 }));

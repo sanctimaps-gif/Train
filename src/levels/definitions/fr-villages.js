@@ -28,6 +28,7 @@ export default {
   defaultSeason: 'printemps',
   defaultHour: 9.5,
   startMoney: 250000,
+  snowLine: 640, // neiges éternelles sur les sommets lointains
 
   line: {
     start: { x: -1950, z: -250, heading: 0.1, elevation: 100 },
@@ -54,11 +55,13 @@ export default {
       { type: 'portal', from: 3222, to: 3262 }, { type: 'portal', from: 3548, to: 3588 },
     ],
   },
+  // point de vue initial : abscisse, décalage latéral, hauteur au-dessus du rail, abscisse visée
+  startView: { s: 2010, lateral: 95, height: 28, lookAt: 2130 },
   levelCrossings: [{ id: 'PN1', at: 1800, road: 'route-chateau' }],
 
   terrain: (line) => ({
     size: 4608, baseHeight: 101, hillAmp: 18, hillScale: 1 / 850, detailAmp: 2.5, seed: 1907,
-    mountain: { dir: [0, -1], start: 1250, ramp: 1100, height: 720, scale: 950 },
+    mountain: { dir: [0, -1], start: 1500, ramp: 1300, height: 620, scale: 1300 },
     features: [
       { type: 'river', path: acrossPath(line, 1084, 18, 2600, 140, 14), width: 24, level: 93.2, depth: 2.6, bank: 7, plain: 70 },
       { type: 'valley', path: acrossPath(line, 2873, -10, 2200, 60, 12), width: 70, depth: 24, floor: 77 },

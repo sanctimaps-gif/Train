@@ -1,0 +1,204 @@
+// Point d'entrée : contrôleur de partie (modes carrière, construction
+// libre, défis), profil joueur, sauvegardes automatiques et manuelles.
+
+import './styles.css';
+import { Engine } from './core/Engine.js';
+import { mergeSettings } from './core/Settings.js';
+import { UI } from './ui/UI.js';
+import { World } from './world/World.js';
+import { getLevel, loadDefinition } from './levels/LevelRegistry.js';
+import { SaveSystem } from './game/SaveSystem.js';
+import { Store } from './game/Store.js';
+import { Progression } from './game/Missions.js';
+import { PRICES } from './game/Economy.js';
+
+class Game {
+  constructor() {
+    this.saves = new SaveSystem();
+    const profile = this.saves.loadProfile() ?? {};
+    this.settings = mergeSettings(profile.settings);
+    this.progression = new Progression(profile.progression);
+    this.store = new Store({ entitlements: profile.store?.entitlements ?? {} });
+    this.engine = new Engine(document.getElementById('viewport'), this.settings);
+    this.ui = new UI(document.getElementById('ui'), this);
+    this.mode = null;
+    this.world = null;
+    this.autosaveTimer = 0;
+    this.hudTimer = 0;
+    this.missionTimer = 0;
+    window.game = this; // accès console / tests
+  }
+
+  async init() {
+    await this.engine.init();
+    this.engine.start();
+    this.engine.frameListeners.add((dt) => this._frame(dt));
+    window.addEventListener('beforeunload', () => { if (this.world && this.mode !== 'challenge') this.saveGame('auto', true); });
+    document.addEventListener('pointerdown', () => this.engine.audio.start(), { once: true });
+    this.ui.mainMenu();
+  }
+
+  persistProfile() {
+    this.saves.saveProfile({ settings: this.settings, progression: this.progression.serialize(), store: this.store.serialize() });
+  }
+
+  async startLevel(levelId, opts = {}) {
+    const meta = getLevel(levelId);
+    if (!this.store.owns(meta.pack)) { this.ui.toast('Ce niveau nécessite une extension.', 'error'); return; }
+    this.engine.audio.start();
+    this.quitWorld();
+    try {
+      const def = await loadDefinition(meta);
+      this.mode = opts.mode ?? 'career';
+      const world = new World(this.engine, def, {
+        quality: this.settings.graphics, season: opts.season ?? def.defaultSeason, hour: opts.hour ?? def.defaultHour,
+        weather: opts.weather ?? 'clear', weatherAuto: opts.weatherAuto ?? true, save: opts.save,
+      });
+      this.engine.suspended = true;
+      const tBuild = performance.now();
+      await world.build((label, f) => { console.info(`[chargement] ${(performance.now() - tBuild).toFixed(0)} ms — ${label}`); this.ui.showLoading(label, f); });
+      if (this.mode === 'sandbox') world.economy.money = Infinity;
+      if (opts.save) this._applySave(world, opts.save);
+      if (this.mode === 'challenge') {
+        world.economy.money = opts.challenge.budget;
+        this.challenge = { def: opts.challenge, end: world.simTime + opts.challenge.durationHours * 3600, done: false };
+      } else this.challenge = null;
+      world.listeners.add((type, data) => {
+        if (type === 'message') this.ui.toast(data);
+        if (type === 'mission') {
+          this.progression.addXp(data.xp);
+          this.progression.medal(def.id, data.mission.id, data.tier);
+          this.ui.toast(`Mission « ${data.mission.title} » : ${['bronze', 'argent', 'or'][data.tier]} ! +${data.reward.toLocaleString('fr-FR')} €`, 'ok');
+          this.persistProfile();
+        }
+      });
+      this.world = world;
+      this.levelId = levelId;
+      this.engine.suspended = false;
+      this.engine.setWorld(world);
+      this.engine.cameraSystem.setMode('free');
+      this.engine.paused = false;
+      this.engine.simSpeed = 1;
+      this.ui.hideLoading();
+      this.ui.showHud(world, this.mode);
+      this.ui.toast(`${def.name} — ${world.treeCount} arbres, ${world.ops.services.length} trains en service.`);
+    } catch (e) {
+      console.error(e);
+      this.engine.suspended = false;
+      this.ui.hideLoading();
+      this.ui.toast(`Erreur de chargement : ${e.message}`, 'error');
+      this.ui.mainMenu();
+    }
+  }
+
+  _applySave(world, save) {
+    const d = save;
+    world.time.hour = d.time?.hour ?? world.time.hour;
+    if (d.season) world.setSeason(d.season);
+    world.time.dayOfYear = d.time?.dayOfYear ?? world.time.dayOfYear;
+    if (d.weather) world.weather.set(d.weather, 0);
+    if (d.economy) { world.economy.money = d.economy.money; Object.assign(world.economy.totals, d.economy.totals); }
+    world.simTime = d.simTime ?? 0;
+    for (let i = 0; i < (d.extraTrains?.length ?? 0); i++) this._spawnExtraTrain(world, true);
+  }
+
+  continueGame() {
+    const latest = this.saves.list().find((s) => s.slot !== '__profile');
+    if (latest) this.loadSave(latest.slot);
+  }
+
+  loadSave(slot) {
+    const s = this.saves.load(slot);
+    if (!s) { this.ui.toast('Sauvegarde illisible.', 'error'); return; }
+    if (s.recovered) this.ui.toast('Sauvegarde principale endommagée : copie de secours utilisée.', 'error');
+    this.startLevel(s.data.levelId, { mode: s.data.mode ?? 'career', save: s.data, season: s.data.season, weatherAuto: true });
+  }
+
+  saveGame(slot = 'manuelle', silent = false) {
+    if (!this.world || this.mode === 'challenge') { if (!silent) this.ui.toast('Pas de sauvegarde pendant un défi.', 'error'); return; }
+    const data = { ...this.world.serialize(), mode: this.mode };
+    if (this.mode === 'sandbox') data.economy.money = 0;
+    const ok = this.saves.save(slot, data);
+    this.persistProfile();
+    if (!silent) this.ui.toast(ok ? `Partie sauvegardée (${slot}).` : 'Échec de la vérification de sauvegarde.', ok ? 'ok' : 'error');
+  }
+
+  buyTrain() {
+    const w = this.world; if (!w) return;
+    const price = PRICES['ter-3'];
+    if (this.mode !== 'sandbox' && !w.economy.canAfford(price)) { this.ui.toast('Budget insuffisant.', 'error'); return; }
+    const svc = this._spawnExtraTrain(w);
+    if (!svc) { this.ui.toast('Aucun quai de terminus libre pour mettre le train en service. Réessayez plus tard.', 'error'); return; }
+    if (this.mode !== 'sandbox') w.economy.spend(price, 'Achat d\'un automoteur', w.simTime);
+    w.missions.counters.trainsBought++;
+    this.ui.toast(`${svc.train.name} mis en service.`, 'ok');
+  }
+
+  _spawnExtraTrain(w) {
+    const free = ['SA-1', 'MV-1'].find((id) => {
+      const p = w.line.platforms.find((x) => x.id === id);
+      return p.segment.occupiedBy.size === 0 && !p.segment.reservedBy;
+    });
+    if (!free) return null;
+    w.extraTrains = w.extraTrains ?? [];
+    const n = w.extraTrains.length + 2;
+    const base = w.def.trains[0];
+    const start = free === 'SA-1' ? 0 : 2;
+    const timetable = [...base.timetable.slice(start), ...base.timetable.slice(0, start)];
+    const svc = w.addTrain({ id: `TER-${n}`, name: `TER 8714${String(n).padStart(2, '0')}`, consist: 'ter-3', startPlatform: free, dir: free === 'SA-1' ? 1 : -1, timetable, initialDwell: 60 });
+    w.extraTrains.push(svc.train.id);
+    return svc;
+  }
+
+  _frame(dt) {
+    const w = this.world; if (!w) return;
+    this.hudTimer -= dt;
+    if (this.hudTimer <= 0) { this.hudTimer = 0.3; this.ui.updateHud(); }
+    this.missionTimer -= dt;
+    if (this.missionTimer <= 0 && this.mode === 'career') { this.missionTimer = 1; w.evaluateMissions(); }
+    if (this.mode === 'challenge' && this.challenge && !this.challenge.done) this._challengeTick(w);
+    this.autosaveTimer += dt;
+    if (this.autosaveTimer > this.settings.game.autosaveMinutes * 60 && this.mode !== 'challenge') { this.autosaveTimer = 0; this.saveGame('auto', true); }
+  }
+
+  _challengeTick(w) {
+    const c = this.challenge;
+    const goal = c.def.goal;
+    let value = 0;
+    if (goal.type === 'punctuality') {
+      const s = w.ops.services.reduce((a, x) => ({ arr: a.arr + x.stats.arrivals, ok: a.ok + x.stats.onTime }), { arr: 0, ok: 0 });
+      value = s.arr ? s.ok / s.arr : 1;
+      c.progressLabel = `Ponctualité : ${Math.round(value * 100)} % (objectif ${Math.round(goal.value * 100)} %) sur ${s.arr} arrivées`;
+    } else if (goal.type === 'passengers') {
+      value = w.economy.totals.passengers;
+      c.progressLabel = `Voyageurs : ${value} / ${goal.value}`;
+      if (value >= goal.value) return this._endChallenge(true);
+    }
+    if (w.simTime >= c.end) this._endChallenge(goal.type === 'punctuality' ? value >= goal.value : value >= goal.value);
+  }
+
+  _endChallenge(success) {
+    this.challenge.done = true;
+    this.engine.paused = true;
+    if (success) { this.progression.addXp(300); this.progression.medal('fr-villages', 'defi-' + this.challenge.def.id, 2); this.persistProfile(); }
+    this.ui.toast(success ? `Défi réussi : ${this.challenge.def.title} !` : `Défi échoué : ${this.challenge.def.title}.`, success ? 'ok' : 'error');
+    setTimeout(() => this.quitToMenu(), 4000);
+  }
+
+  quitWorld() {
+    if (!this.world) return;
+    this.world.dispose();
+    this.engine.world = null;
+    this.world = null;
+    this.ui.hudRefs = null;
+  }
+
+  quitToMenu() {
+    if (this.world && this.mode !== 'challenge') this.saveGame('auto', true);
+    this.quitWorld();
+    this.ui.mainMenu();
+  }
+}
+
+const game = new Game();
+game.init().catch((e) => { console.error(e); document.body.append(`Erreur d'initialisation : ${e.message}`); });

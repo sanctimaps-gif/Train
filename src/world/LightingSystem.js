@@ -65,7 +65,7 @@ export class LightingSystem {
     // couleur : rougeoyante au ras de l'horizon, blanche à midi
     const low = 1 - THREE.MathUtils.smoothstep(elev, 0.0, 0.35);
     this.sunColor.setRGB(1, 0.96 - low * 0.38, 0.9 - low * 0.62);
-    let intensity = 3.2 * day * (1 - weather.overcast * 0.78) * (1 - weather.fog * 0.5);
+    let intensity = 2.6 * day * (1 - weather.overcast * 0.78) * (1 - weather.fog * 0.5);
     if (useMoon) {
       const moonUp = THREE.MathUtils.smoothstep(moonDir.y, 0, 0.2);
       this.sunColor.setRGB(0.62, 0.72, 1.0);

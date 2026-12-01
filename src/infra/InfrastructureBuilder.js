@@ -261,7 +261,7 @@ export class InfrastructureBuilder {
     for (const { seg, a, b } of this._zoneSegments(z)) {
       const st = []; for (let x = a; x <= b + 1e-6; x += 2) st.push(Math.min(x, b));
       if (st[st.length - 1] < b) st.push(b);
-      const tube = mesh(extrudeProfile(seg, st, inward, { uScale: 8 }), this.materials.variant('stoneDark', { side: THREE.DoubleSide }), 'tunnel-tube');
+      const tube = mesh(extrudeProfile(seg, st, inward, { uScale: 8 }), this.materials.tunnelLining(), 'tunnel-tube');
       this.group.add(tube);
       // éclairage de secours
       const lamps = [];

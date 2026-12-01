@@ -242,16 +242,18 @@ function addLights(group, stock, body, ends) {
     const w = prof[1][0];
     const x = sec.x + sx * 0.03;
     const y = yb + 0.55;
+    // optiques : disques à face unique tournés vers l'extérieur (invisibles depuis la cabine)
+    const lens = (r, px, py, pz) => { const g2 = new THREE.CircleGeometry(r, 20); g2.rotateY(sx > 0 ? Math.PI / 2 : -Math.PI / 2); g2.translate(px, py, pz); return g2; };
     for (const z of [-w * 0.62, w * 0.62]) {
-      const head = new THREE.Mesh(cyl(0.11, 0.06, x, y, z, 'x', 18), lampMat());
+      const head = new THREE.Mesh(lens(0.11, x + sx * 0.005, y, z), lampMat());
       head.name = `light_head_${end}${z > 0 ? 'b' : 'a'}`;
-      const tail = new THREE.Mesh(cyl(0.06, 0.06, x, y, z + (z > 0 ? -0.26 : 0.26), 'x', 14), tailMat());
+      const tail = new THREE.Mesh(lens(0.06, x + sx * 0.005, y, z + (z > 0 ? -0.26 : 0.26)), tailMat());
       tail.name = `light_tail_${end}${z > 0 ? 'b' : 'a'}`;
       group.add(head, tail);
     }
-    // feu de toiture (fanal)
-    const topY = Math.max(...prof.map((p) => p[1])) - 0.35;
-    const top = new THREE.Mesh(cyl(0.08, 0.06, x - sx * 0.25, topY, 0, 'x', 14), lampMat());
+    // feu de toiture (fanal), sur la face avant
+    const topY = yb + (Math.max(...prof.map((p) => p[1])) - yb) * 0.92;
+    const top = new THREE.Mesh(lens(0.08, x + sx * 0.005, Math.min(topY, yb + 2.2), 0), lampMat());
     top.name = `light_head_${end}c`;
     group.add(top);
     // attelage
@@ -268,6 +270,30 @@ function fixLightNames(group) {
     const m = /^light_(head|tail)_([FR])(.*)$/.exec(o.name);
     if (m) o.name = `light_${m[1]}_${m[2]}_${m[3] || '0'}`;
   });
+}
+
+/** Poste de conduite : pupitre, écrans, siège, cloison arrière de cabine. */
+function addCabInterior(group, stock, body, ends) {
+  const desk = paint(0x2b3036, { rough: 0.7, metal: 0.2, name: 'desk' });
+  const screen = new THREE.MeshStandardMaterial({ color: 0x0a1a24, emissive: 0x3a8ac0, emissiveIntensity: 0.6, roughness: 0.2 });
+  const seat = paint(0x30343a, { rough: 0.9, metal: 0, name: 'seat' });
+  for (const end of ends) {
+    const sx = end === 'F' ? 1 : -1;
+    const xEnd = end === 'F' ? body.xB : body.xA;
+    const floor = stock.floorHeight;
+    const n = (body.noseLen ?? 3) ;
+    const x0 = xEnd - sx * (n * 0.55);
+    const g = new THREE.Group(); g.name = `cab_${end}`;
+    const top = box(1.0, 0.12, 2.3); top.rotateZ(-sx * 0.35); top.translate(x0 + sx * 0.25, floor + 1.15, 0);
+    g.add(new THREE.Mesh(merge([box(0.9, 1.05, 2.4, x0 + sx * 0.3, floor + 0.52, 0), top]), desk));
+    const scr = []; for (const z of [-0.55, 0, 0.55]) { const s2 = box(0.04, 0.22, 0.34); s2.rotateZ(-sx * 0.35); s2.translate(x0 + sx * 0.2, floor + 1.25, z); scr.push(s2); }
+    g.add(new THREE.Mesh(merge(scr), screen));
+    g.add(new THREE.Mesh(merge([box(0.55, 0.1, 0.55, x0 - sx * 0.7, floor + 0.55, 0.45), box(0.1, 0.7, 0.55, x0 - sx * 1.0, floor + 0.9, 0.45), cyl(0.05, 0.5, x0 - sx * 0.7, floor + 0.28, 0.45)]), seat));
+    g.add(new THREE.Mesh(box(0.06, body.yt - floor - 0.1, body.W * 2 - 0.1, x0 - sx * 1.5, (body.yt + floor) / 2, 0), desk));
+    // tablier avant sous le pare-brise (masque l'arrière des projecteurs)
+    g.add(new THREE.Mesh(box(1.3, 1.25, Math.min(2.3, body.W * 1.6), xEnd - sx * 0.95, floor + 0.62, 0), desk));
+    group.add(g);
+  }
 }
 
 function addBuffers(group, stock, yb, ends = ['F', 'R']) {
@@ -329,6 +355,7 @@ function buildModern(stock) {
   addDoors(body.group, stock, body);
   const ends = []; if (body.cabFront) ends.push('F'); if (body.cabRear) ends.push('R');
   addLights(body.group, stock, body, ends);
+  addCabInterior(body.group, stock, body, ends);
   addUnderframe(body.group, stock, body.yb);
   if (!body.cabFront || !body.cabRear) {
     // soufflets d'intercirculation
@@ -359,6 +386,7 @@ function buildLocomotive(stock) {
   body.group.add(new THREE.Mesh(merge(grilles), paint(0x3a3f44, { rough: 0.7, metal: 0.5, name: 'grille' })));
   // portes de cabine (non animées en service)
   addLights(body.group, stock, body, ['F', 'R']);
+  addCabInterior(body.group, stock, body, ['F', 'R']);
   addBuffers(body.group, stock, body.yb + 0.15);
   addUnderframe(body.group, stock, body.yb);
   if (stock.pantograph) {

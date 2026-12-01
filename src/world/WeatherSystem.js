@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { SFX } from './SurfaceEffects.js';
 
 export const WEATHER_TYPES = {
-  clear:     { label: 'Soleil',        cover: 0.12, overcast: 0.0, fog: 0.00008, rain: 0, snow: 0, wind: 0.2, storm: 0 },
+  clear:     { label: 'Soleil',        cover: 0.12, overcast: 0.0, fog: 0.00011, rain: 0, snow: 0, wind: 0.2, storm: 0 },
   cloudy:    { label: 'Nuageux',       cover: 0.55, overcast: 0.35, fog: 0.00012, rain: 0, snow: 0, wind: 0.35, storm: 0 },
   overcast:  { label: 'Ciel couvert',  cover: 0.92, overcast: 0.8, fog: 0.00022, rain: 0, snow: 0, wind: 0.4, storm: 0 },
   lightRain: { label: 'Pluie légère',  cover: 0.9, overcast: 0.75, fog: 0.00035, rain: 0.35, snow: 0, wind: 0.4, storm: 0 },

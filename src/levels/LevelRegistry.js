@@ -83,7 +83,7 @@ export const LEVELS = [
   L('ext-souterrain-futuriste', 60, 'extensions', 'Réseau souterrain futuriste', '2100', 'International', { era: 'futur', pack: 'futuriste' }),
 ];
 
-const definitions = import.meta.glob ? import.meta.glob('./definitions/*.js') : {};
+const definitions = import.meta.glob('./definitions/*.js');
 
 export function getLevel(id) { return LEVELS.find((l) => l.id === id); }
 

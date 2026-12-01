@@ -11,7 +11,7 @@ export const SFX = {
   uTime: { value: 0 },
   uWetness: { value: 0 },
   uSnow: { value: 0 },
-  uSnowLine: { value: -1e4 },          // altitude au-dessus de laquelle la neige tient toujours
+  uSnowLine: { value: 1e5 },           // altitude au-dessus de laquelle la neige tient toujours (neiges éternelles)
   uWind: { value: new THREE.Vector3(1, 0, 0.3) }, // direction xz + force en z ? (x,z dir ; y = force)
   uWindStrength: { value: 0.3 },
   uLeafA: { value: new THREE.Color(0x4f7a2c) },
@@ -42,9 +42,9 @@ float sfxNoise(vec3 x) {
  */
 export function patchMaterial(material, opts = {}) {
   if (!material || material.userData.sfx) return material;
-  const o = { snow: true, wet: true, wind: 0, leaves: false, snowBias: 0, litWindows: false, ...opts };
+  const o = { snow: true, wet: true, wind: 0, leaves: false, blossom: false, snowBias: 0, litWindows: false, wetGloss: 0.12, ...opts };
   material.userData.sfx = o;
-  const key = `sfx:${+o.snow}${+o.wet}${o.wind}${+o.leaves}${o.snowBias}${+o.litWindows}`;
+  const key = `sfx:${+o.snow}${+o.wet}${o.wind}${+o.leaves}${+o.blossom}${o.snowBias}${+o.litWindows}${o.wetGloss}`;
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     prev?.call(material, shader, renderer);
@@ -85,7 +85,7 @@ export function patchMaterial(material, opts = {}) {
           vec3 leaf = r < 0.33 ? uLeafA : (r < 0.66 ? uLeafB : uLeafC);
           float n = sfxNoise(vSfxWorldPos * 1.7);
           leaf *= 0.8 + 0.4 * n;
-          leaf = mix(leaf, vec3(0.98, 0.82, 0.88), uBlossom * step(0.55, sfxNoise(vSfxWorldPos * 4.0 + 3.0)));
+          ${o.blossom ? 'leaf = mix(leaf, vec3(0.98, 0.84, 0.9), uBlossom * step(0.45, sfxNoise(vSfxWorldPos * 4.0 + 3.0)));' : ''}
           diffuseColor.rgb = leaf * diffuseColor.rgb;
           // densité du feuillage : chute progressive des feuilles en automne
           if (sfxNoise(vSfxWorldPos * 2.3) > uLeafDensity) discard;
@@ -99,7 +99,7 @@ export function patchMaterial(material, opts = {}) {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         ${o.litWindows ? 'totalEmissiveRadiance *= uNight * step(0.42, fract(vSfxRand * 7.13 + floor(vSfxWorldPos.y / 3.0) * 0.37));' : ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.12, sfxWet * 0.85);
+        roughnessFactor = mix(roughnessFactor, ${o.wetGloss.toFixed(2)}, sfxWet * 0.85);
         roughnessFactor = mix(roughnessFactor, 0.75, sfxSnow);`);
   };
   const prevKey = material.customProgramCacheKey?.bind(material);
