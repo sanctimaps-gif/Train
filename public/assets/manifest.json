@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "_doc": "Associe un emplacement d'asset à un fichier réel (chemins relatifs à public/assets/). Voir docs/ASSETS.md. Tant qu'un emplacement n'est pas listé ici, le modèle provisoire procédural est utilisé.",
+  "models": {},
+  "textures": {}
+}
