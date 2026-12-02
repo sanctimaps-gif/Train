@@ -65,7 +65,7 @@ export class AssetRegistry {
     if (!entry) return;
     this.status.set(id, { state: 'loading' });
     try {
-      const res = await this.loader.load(entry.file, { mtl: entry.mtl });
+      const res = await this.loader.load(entry.file, { mtl: entry.mtl, ext: entry.format });
       const slot = this.slot(id);
       // normalisation d'un clone de référence pour mesurer et diagnostiquer
       const probe = AssetLoader.clone(res.scene);

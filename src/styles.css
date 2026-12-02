@@ -108,3 +108,19 @@ select, input[type=text] { background: #1a2430; color: var(--text); border: 1px 
   .hud-trains, .hud-missions { width: 46vw; font-size: 0.8em; }
 }
 .credits { position: fixed; bottom: 16px; right: 6vw; max-width: 46vw; color: var(--muted); font-size: 0.75em; text-align: right; }
+.panel-toggles { display: none; gap: 3px; }
+/* petits écrans (téléphones) : panneaux repliés, ouverts à la demande */
+@media (max-width: 760px) {
+  .main-menu { padding: 4vh 16px; }
+  .credits, .profile { position: static; max-width: none; text-align: left; margin-top: 12px; }
+  .hud-top { flex-wrap: wrap; gap: 6px; font-size: 0.8em; padding: 4px 6px; }
+  .hud-top .clock { flex-basis: 100%; order: 5; }
+  .hud-top .fps { display: none; }
+  .hud-top .speeds button { padding: 2px 5px; }
+  .panel-toggles { display: flex; }
+  .hud-trains, .hud-missions, .hud-cams, .hud-env { display: none; }
+  .hud.show-trains .hud-trains, .hud.show-missions .hud-missions { display: block; width: calc(100vw - 16px); left: 8px; right: 8px; top: 92px; max-height: 50vh; }
+  .hud.show-cams .hud-cams { display: flex; bottom: 8px; }
+  .hud.show-env .hud-env { display: flex; bottom: 8px; }
+  .hud.show-cams.show-env .hud-cams { bottom: 190px; }
+}

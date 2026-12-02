@@ -62,7 +62,7 @@ export class AssetLoader {
    * @param {{mtl?: string}} [opts]
    */
   load(path, opts = {}) {
-    const key = path + '|' + (opts.mtl ?? '');
+    const key = path + '|' + (opts.mtl ?? '') + '|' + (opts.ext ?? '');
     if (this.cache.has(key)) return this.cache.get(key);
     const p = this._load(path, opts);
     this.cache.set(key, p);

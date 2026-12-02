@@ -31,6 +31,8 @@ class Game {
 
   async init() {
     await this.engine.init();
+    window.__gameStarted = true;
+    document.getElementById('boot')?.remove();
     this.engine.start();
     this.engine.frameListeners.add((dt) => this._frame(dt));
     window.addEventListener('beforeunload', () => { if (this.world && this.mode !== 'challenge') this.saveGame('auto', true); });
@@ -209,5 +211,13 @@ if (import.meta.env?.DEV) {
   import('three/examples/jsm/exporters/GLTFExporter.js').then((m) => { window.__GLTFExporter = m; });
 }
 
-const game = new Game();
-game.init().catch((e) => { console.error(e); document.body.append(`Erreur d'initialisation : ${e.message}`); });
+let game;
+try {
+  game = new Game();
+} catch (e) {
+  console.error(e);
+  const webgl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+  window.__bootError?.(webgl ? 'Erreur au démarrage du moteur 3D.' : 'WebGL 2 n\'est pas disponible sur cet appareil ou ce navigateur.', e.message);
+  throw e;
+}
+game.init().catch((e) => { console.error(e); window.__bootError?.('Erreur d\'initialisation du jeu.', e.message); });

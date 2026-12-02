@@ -397,6 +397,11 @@ export class UI {
       h('div', { class: 'money' }), h('div', { class: 'clock' }),
       h('div', { class: 'speeds' }, ...speeds.map((s) => h('button', { 'data-speed': s, onclick: () => { if (s === 0) e.paused = !e.paused; else { e.paused = false; e.simSpeed = s; } } }, s === 0 ? '⏸' : `×${s}`))),
       h('div', { class: 'fps' }),
+      h('div', { class: 'panel-toggles' },
+        h('button', { title: 'Trains', onclick: () => this.hud.classList.toggle('show-trains') }, '🚆'),
+        h('button', { title: 'Missions', onclick: () => this.hud.classList.toggle('show-missions') }, '🏅'),
+        h('button', { title: 'Caméras', onclick: () => this.hud.classList.toggle('show-cams') }, '🎥'),
+        h('button', { title: 'Environnement et actions', onclick: () => this.hud.classList.toggle('show-env') }, '⚙')),
       h('button', { onclick: () => this.pauseMenu() }, '☰ Menu'));
     const trains = h('div', { class: 'hud-trains' });
     const missions = h('div', { class: 'hud-missions' });
