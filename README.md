@@ -23,6 +23,14 @@ Commandes en jeu : clic gauche + glisser = orbite, clic droit = déplacer,
 molette = zoom, ZQSD / WASD / flèches = se déplacer (Maj = rapide). Dans
 les vues liées au train, glisser à la souris oriente le regard.
 
+## GitHub Pages
+
+GitHub Pages publie les fichiers du dépôt tels quels : la page racine
+détecte qu'elle ne peut pas exécuter le code source et redirige vers
+`play/`, version compilée du jeu qui lit les modèles dans `public/assets/`.
+Après toute modification du code : `npm run build:pages`, puis commit du
+dossier `play/`.
+
 ## Ce qui fonctionne (vérifié)
 
 - **Niveau de référence** (4,7 km de ligne électrifiée à voie unique) : trois

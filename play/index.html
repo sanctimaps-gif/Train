@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Railway Empire 3D</title>
+  <style>
+    /* styles minimaux visibles avant (ou sans) JavaScript : jamais de page blanche */
+    html, body { margin: 0; height: 100%; background: #10161d; color: #e8edf2; font-family: "Segoe UI", system-ui, sans-serif; }
+    #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 100; }
+    #boot h1 { color: #e0b84a; letter-spacing: 0.05em; margin: 0 0 12px; }
+    #boot p { color: #93a3b4; max-width: 640px; line-height: 1.5; }
+    #boot code { background: #223040; padding: 2px 6px; border-radius: 4px; color: #e8edf2; }
+    #boot.error p.msg { color: #ff8a7a; }
+  </style>
+  <script type="module" crossorigin src="./assets/index-BYvYGIeE.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DgLZ8DZJ.css">
+</head>
+<body>
+  <div id="boot">
+    <div>
+      <h1>RAILWAY EMPIRE 3D</h1>
+      <p class="msg">Chargement du moteur 3D…</p>
+      <noscript><p>JavaScript est désactivé : le jeu ne peut pas démarrer.</p></noscript>
+    </div>
+  </div>
+  <div id="viewport"></div>
+  <div id="ui"></div>
+  <script>
+    // diagnostics affichés à l'écran plutôt qu'une page blanche
+    window.__bootError = function (title, detail) {
+      var b = document.getElementById('boot');
+      if (!b) return;
+      b.className = 'error';
+      b.style.display = 'flex';
+      b.innerHTML = '<div><h1>RAILWAY EMPIRE 3D</h1><p class="msg">' + title + '</p><p>' + (detail || '') + '</p></div>';
+    };
+    window.__bootStage = function (text) {
+      var b = document.getElementById('boot');
+      if (!b || b.className === 'error') return;
+      var m = b.querySelector('.msg'); if (m) m.textContent = text;
+      window.__lastStage = text;
+    };
+    if (location.protocol === 'file:') {
+      window.__bootError('Le jeu doit être servi par un serveur web.',
+        'Ouvrir <code>index.html</code> directement (double-clic) bloque les modules du jeu. Dans le dossier du projet : <code>npm install</code> puis <code>npm run dev</code>, et ouvrez l\'adresse affichée (http://localhost:5173).');
+    }
+    window.addEventListener('error', function (e) {
+      if (!window.__gameStarted) window.__bootError('Erreur au démarrage du jeu.', String(e.message || e.error || e));
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      if (!window.__gameStarted) window.__bootError('Erreur au démarrage du jeu.', String((e.reason && e.reason.message) || e.reason));
+    });
+    setTimeout(function () {
+      var b = document.getElementById('boot');
+      if (window.__gameStarted || !b || b.className === 'error') return;
+      if (!window.__mainRunning) {
+        window.__bootError('Le script du jeu ne s\'est pas chargé.', 'Navigateur : ' + navigator.userAgent.replace(/[<>&]/g, '') + '<br>WebGL 2 : ' + (function () { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })());
+      } else {
+        var m = b.querySelector('.msg');
+        var p = document.createElement('p');
+        p.textContent = 'Toujours en cours après 30 s, à l\'étape : « ' + (window.__lastStage || '?') + ' ». Si rien ne bouge, faites une capture de cet écran.';
+        b.firstElementChild.appendChild(p);
+      }
+    }, 30000);
+  </script>
+  <!-- Servi tel quel par un hébergement statique (GitHub Pages), le code source
+       ne peut pas s'exécuter : on bascule alors vers la version compilée play/. -->
+  <script>
+    window.__sourceFailed = function () {
+      if (window.__mainRunning) return;
+      var target = new URL('play/', location.href);
+      if (location.pathname.indexOf('/play/') === -1) location.replace(target.href);
+    };
+  </script>
+</body>
+</html>

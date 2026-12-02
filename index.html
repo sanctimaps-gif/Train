@@ -62,6 +62,15 @@
       }
     }, 30000);
   </script>
-  <script type="module" src="/src/main.js"></script>
+  <!-- Servi tel quel par un hébergement statique (GitHub Pages), le code source
+       ne peut pas s'exécuter : on bascule alors vers la version compilée play/. -->
+  <script>
+    window.__sourceFailed = function () {
+      if (window.__mainRunning) return;
+      var target = new URL('play/', location.href);
+      if (location.pathname.indexOf('/play/') === -1) location.replace(target.href);
+    };
+  </script>
+  <script type="module" src="/src/main.js" onerror="window.__sourceFailed()"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 // Les matériaux OBJ (Phong) sont convertis en matériaux PBR standard.
 
 import * as THREE from 'three';
+import { ASSET_BASE, LIBS_BASE } from '../core/paths.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
@@ -21,7 +22,7 @@ export function extensionOf(path) {
 }
 
 export class AssetLoader {
-  constructor({ renderer = null, basePath = 'assets/', libsPath = 'libs/' } = {}) {
+  constructor({ renderer = null, basePath = ASSET_BASE, libsPath = LIBS_BASE } = {}) {
     this.basePath = basePath;
     this.manager = new THREE.LoadingManager();
     this.cache = new Map();

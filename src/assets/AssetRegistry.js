@@ -4,6 +4,7 @@
 // automatiquement quand un emplacement change de modèle.
 
 import * as THREE from 'three';
+import { ASSET_BASE } from '../core/paths.js';
 import { ASSET_SLOTS } from './AssetSlots.js';
 import { AssetLoader, normalizeModel, inspectModel, extensionOf, SUPPORTED_EXTENSIONS } from './AssetLoader.js';
 import { AssetStore } from './AssetStore.js';
@@ -15,7 +16,7 @@ const placeholderBuilders = new Map();
 export function registerPlaceholder(key, fn) { placeholderBuilders.set(key, fn); }
 
 export class AssetRegistry {
-  constructor({ loader = null, textures = null, renderer = null, basePath = 'assets/', store = AssetStore } = {}) {
+  constructor({ loader = null, textures = null, renderer = null, basePath = ASSET_BASE, store = AssetStore } = {}) {
     this.loader = loader ?? new AssetLoader({ renderer, basePath });
     this.textures = textures;
     this.basePath = basePath;

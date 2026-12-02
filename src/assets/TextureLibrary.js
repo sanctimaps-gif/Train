@@ -5,6 +5,7 @@
 // Les textures sont mises en cache et partagées entre les matériaux.
 
 import * as THREE from 'three';
+import { ASSET_BASE } from '../core/paths.js';
 import { GENERATORS, heightToNormal } from './ProceduralTextures.js';
 
 const MAP_KEYS = {
@@ -13,7 +14,7 @@ const MAP_KEYS = {
 };
 
 export class TextureLibrary {
-  constructor({ basePath = 'assets/', quality = 'medium', anisotropy = 4 } = {}) {
+  constructor({ basePath = ASSET_BASE, quality = 'medium', anisotropy = 4 } = {}) {
     this.basePath = basePath;
     this.loader = new THREE.TextureLoader();
     this.cache = new Map();
