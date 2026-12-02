@@ -6,8 +6,11 @@ const STORE = 'overrides';
 
 function open() {
   return new Promise((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') { reject(new Error('IndexedDB indisponible')); return; }
-    const req = indexedDB.open(DB, 1);
+    let idb = null;
+    try { idb = globalThis.indexedDB; } catch { idb = null; }
+    if (!idb) { reject(new Error('IndexedDB indisponible')); return; }
+    let req;
+    try { req = idb.open(DB, 1); } catch (e) { reject(e); return; }
     req.onupgradeneeded = () => req.result.createObjectStore(STORE);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

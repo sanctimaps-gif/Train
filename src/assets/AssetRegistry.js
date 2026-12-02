@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { ASSET_SLOTS } from './AssetSlots.js';
 import { AssetLoader, normalizeModel, inspectModel, extensionOf, SUPPORTED_EXTENSIONS } from './AssetLoader.js';
 import { AssetStore } from './AssetStore.js';
+import { withTimeout, bootStage } from '../core/timeout.js';
 
 const placeholderBuilders = new Map();
 
@@ -31,16 +32,18 @@ export class AssetRegistry {
 
   /** Charge le manifeste puis les imports locaux persistés. */
   async init(manifestUrl = this.basePath + 'manifest.json') {
+    bootStage('Lecture du manifeste des modèles…');
     try {
-      const res = await fetch(manifestUrl, { cache: 'no-cache' });
-      if (res.ok) this.manifest = await res.json();
+      const res = await withTimeout(fetch(manifestUrl, { cache: 'no-cache' }), 10000, null);
+      if (res?.ok) this.manifest = await withTimeout(res.json(), 10000, this.manifest);
     } catch { /* pas de manifeste : tout reste provisoire */ }
     for (const [slotId, entry] of Object.entries(this.manifest.models ?? {})) {
       if (!ASSET_SLOTS[slotId]) { console.warn(`[assets] emplacement inconnu dans le manifeste : ${slotId}`); continue; }
       if (entry && entry.file) this.entries.set(slotId, { ...entry, origin: 'manifeste' });
     }
     this.textures?.setManifest(this.manifest.textures ?? {});
-    const local = await this.store.all();
+    bootStage('Lecture des modèles importés localement…');
+    const local = (await withTimeout(this.store.all(), 3000, {})) ?? {};
     for (const [slotId, rec] of Object.entries(local)) {
       if (!ASSET_SLOTS[slotId] || !rec?.files?.length) continue;
       this.loader.registerFiles(rec.files.map((f) => new File([f.blob], f.name)));

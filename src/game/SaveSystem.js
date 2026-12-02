@@ -11,8 +11,19 @@ function checksum(str) {
   return (h >>> 0).toString(16);
 }
 
+/** localStorage peut lever une exception dans une iframe isolée : repli en mémoire. */
+function safeLocalStorage() {
+  try {
+    const s = globalThis.localStorage;
+    if (!s) return null;
+    const k = '__test__';
+    s.setItem(k, '1'); s.removeItem(k);
+    return s;
+  } catch { return null; }
+}
+
 export class SaveSystem {
-  constructor(storage = (typeof localStorage !== 'undefined' ? localStorage : null)) {
+  constructor(storage = safeLocalStorage()) {
     this.storage = storage;
     this.memory = new Map(); // repli si le stockage est indisponible
   }

@@ -33,3 +33,21 @@ for (const [slot, e] of Object.entries(manifest.models)) {
   console.log(slot, '->', out);
 }
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+
+// JavaScript et CSS intégrés dans la page : aucun fichier de script séparé à charger
+import { readdirSync } from 'node:fs';
+const htmlPath = resolve(dist, '../index.html');
+let html = readFileSync(htmlPath, 'utf8');
+html = html.replace(/<script type="module" crossorigin src="\.\/assets\/([^"]+\.js)"><\/script>/, (_, f) => {
+  const js = readFileSync(resolve(dist, f), 'utf8').replace(/<\/script/gi, '<\\/script');
+  unlinkSync(resolve(dist, f));
+  console.log('script intégré :', f, (js.length / 1024).toFixed(0), 'Ko');
+  return `<script type="module">${js}</script>`;
+});
+html = html.replace(/<link rel="stylesheet" crossorigin href="\.\/assets\/([^"]+\.css)">/, (_, f) => {
+  const css = readFileSync(resolve(dist, f), 'utf8');
+  unlinkSync(resolve(dist, f));
+  return `<style>${css}</style>`;
+});
+writeFileSync(htmlPath, html);
+console.log('fichiers restants :', readdirSync(dist).join(', '));

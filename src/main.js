@@ -2,8 +2,12 @@
 // libre, défis), profil joueur, sauvegardes automatiques et manuelles.
 
 import './styles.css';
+import { bootStage } from './core/timeout.js';
+
+window.__mainRunning = true;
+bootStage('Script du jeu chargé — démarrage…');
 import { Engine } from './core/Engine.js';
-import { mergeSettings } from './core/Settings.js';
+import { mergeSettings, QUALITY_PRESETS } from './core/Settings.js';
 import { UI } from './ui/UI.js';
 import { World } from './world/World.js';
 import { getLevel, loadDefinition } from './levels/LevelRegistry.js';
@@ -14,9 +18,15 @@ import { PRICES } from './game/Economy.js';
 
 class Game {
   constructor() {
+    bootStage('Lecture des sauvegardes…');
     this.saves = new SaveSystem();
     const profile = this.saves.loadProfile() ?? {};
     this.settings = mergeSettings(profile.settings);
+    // appareils mobiles : préréglage « bas » par défaut (mémoire et GPU limités)
+    if (!profile.settings && (matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 820)) {
+      this.settings.preset = 'bas';
+      this.settings.graphics = { ...QUALITY_PRESETS.bas };
+    }
     this.progression = new Progression(profile.progression);
     this.store = new Store({ entitlements: profile.store?.entitlements ?? {} });
     this.engine = new Engine(document.getElementById('viewport'), this.settings);
@@ -30,6 +40,7 @@ class Game {
   }
 
   async init() {
+    bootStage('Préparation des textures et des modèles…');
     await this.engine.init();
     window.__gameStarted = true;
     document.getElementById('boot')?.remove();
@@ -213,6 +224,7 @@ if (import.meta.env?.DEV) {
 
 let game;
 try {
+  bootStage('Création du moteur 3D (WebGL 2)…');
   game = new Game();
 } catch (e) {
   console.error(e);

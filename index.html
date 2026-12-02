@@ -33,6 +33,12 @@
       b.style.display = 'flex';
       b.innerHTML = '<div><h1>RAILWAY EMPIRE 3D</h1><p class="msg">' + title + '</p><p>' + (detail || '') + '</p></div>';
     };
+    window.__bootStage = function (text) {
+      var b = document.getElementById('boot');
+      if (!b || b.className === 'error') return;
+      var m = b.querySelector('.msg'); if (m) m.textContent = text;
+      window.__lastStage = text;
+    };
     if (location.protocol === 'file:') {
       window.__bootError('Le jeu doit être servi par un serveur web.',
         'Ouvrir <code>index.html</code> directement (double-clic) bloque les modules du jeu. Dans le dossier du projet : <code>npm install</code> puis <code>npm run dev</code>, et ouvrez l\'adresse affichée (http://localhost:5173).');
@@ -44,9 +50,17 @@
       if (!window.__gameStarted) window.__bootError('Erreur au démarrage du jeu.', String((e.reason && e.reason.message) || e.reason));
     });
     setTimeout(function () {
-      if (!window.__gameStarted && document.getElementById('boot').className !== 'error')
-        window.__bootError('Le jeu ne démarre pas.', 'Le script principal ne s\'est pas exécuté. Utilisez un navigateur récent (Chrome, Edge, Firefox, Safari 16+) avec WebGL 2 activé, et servez le projet avec <code>npm run dev</code>.');
-    }, 20000);
+      var b = document.getElementById('boot');
+      if (window.__gameStarted || !b || b.className === 'error') return;
+      if (!window.__mainRunning) {
+        window.__bootError('Le script du jeu ne s\'est pas chargé.', 'Navigateur : ' + navigator.userAgent.replace(/[<>&]/g, '') + '<br>WebGL 2 : ' + (function () { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })());
+      } else {
+        var m = b.querySelector('.msg');
+        var p = document.createElement('p');
+        p.textContent = 'Toujours en cours après 30 s, à l\'étape : « ' + (window.__lastStage || '?') + ' ». Si rien ne bouge, faites une capture de cet écran.';
+        b.firstElementChild.appendChild(p);
+      }
+    }, 30000);
   </script>
   <script type="module" src="/src/main.js"></script>
 </body>
