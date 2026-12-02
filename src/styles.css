@@ -124,3 +124,33 @@ select, input[type=text] { background: #1a2430; color: var(--text); border: 1px 
   .hud.show-env .hud-env { display: flex; bottom: 8px; }
   .hud.show-cams.show-env .hud-cams { bottom: 190px; }
 }
+
+/* ---------------------------------------------------------------- mode Aiguilleur */
+.arcade { position: fixed; inset: 0; pointer-events: none; font-weight: 600; }
+.arcade > * { pointer-events: auto; }
+.ar-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ar-top { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; display: flex; gap: 8px; align-items: center; justify-content: space-between; pointer-events: none; }
+.ar-top > * { pointer-events: auto; }
+.ar-menu { width: 44px; height: 44px; border-radius: 12px; font-size: 20px; background: rgba(16, 22, 30, 0.85); }
+.ar-stats { margin-left: auto; background: rgba(16, 22, 30, 0.85); border: 1px solid var(--line); border-radius: 14px; padding: 6px 14px; text-align: right; }
+.ar-money { font-size: 24px; color: var(--accent); transition: transform 0.15s; font-variant-numeric: tabular-nums; }
+.ar-money.bump { transform: scale(1.15); }
+.ar-rate { font-size: 12px; color: var(--muted); font-weight: 500; }
+.ar-streak { font-size: 11px; color: var(--muted); font-weight: 500; }
+.ar-goal { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 62px; right: 170px; font-size: 13px; color: #fff; background: rgba(16, 22, 30, 0.75); padding: 6px 10px; border-radius: 10px; pointer-events: none; width: fit-content; max-width: calc(100vw - 240px); }
+.ar-help { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); background: rgba(16, 22, 30, 0.85); padding: 10px 16px; border-radius: 12px; max-width: 86vw; text-align: center; transition: opacity 1s; pointer-events: none; }
+.ar-help.fade { opacity: 0; }
+.ar-train { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; color: #fff; font-size: 16px; padding: 0; pointer-events: auto; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), 0 0 0 3px var(--line); touch-action: manipulation; }
+.ar-train.go { background: #2fb45a; }
+.ar-train.wait { background: #d9a520; }
+.ar-train.stop { background: #e2453c; }
+.ar-warn { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; background: #e2453c; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; animation: ar-pulse 0.6s infinite alternate; }
+@keyframes ar-pulse { from { transform-origin: center; filter: brightness(1); } to { filter: brightness(1.6); box-shadow: 0 0 0 10px rgba(226, 69, 60, 0.35); } }
+.ar-float { position: absolute; transform: translate(-50%, -50%); color: var(--accent); font-size: 20px; font-weight: 800; text-shadow: 0 2px 4px #000; transition: transform 0.9s ease-in, opacity 0.9s ease-in; pointer-events: none; white-space: nowrap; }
+.ar-float.crash { color: #ff6b5e; font-size: 22px; transition: transform 1.6s ease-out, opacity 1.6s ease-in; }
+.ar-cards { position: absolute; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 2px; }
+.ar-card { flex: 0 0 auto; scroll-snap-align: start; min-width: 150px; max-width: 200px; min-height: 64px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; text-align: left; background: rgba(16, 22, 30, 0.9); border: 2px solid var(--line); border-radius: 14px; padding: 8px 10px; opacity: 0.75; }
+.ar-card.afford { border-color: #2fb45a; opacity: 1; background: rgba(20, 60, 35, 0.92); }
+.ar-card-label { font-size: 13px; font-weight: 600; }
+.ar-card-price { color: var(--accent); font-weight: 800; }
+@media (max-width: 760px) { .ar-goal { top: calc(max(8px, env(safe-area-inset-top)) + 84px); left: 8px; max-width: calc(100vw - 16px); font-size: 12px; } .ar-help { top: 30%; } }

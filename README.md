@@ -31,6 +31,17 @@ détecte qu'elle ne peut pas exécuter le code source et redirige vers
 Après toute modification du code : `npm run build:pages`, puis commit du
 dossier `play/`.
 
+## Mode « Aiguilleur » (menu : Jouer — Aiguilleur)
+
+Jeu de gestion rapide sur une carte où trois lignes se croisent : touchez le
+bouton au-dessus d'un train pour l'arrêter ou le relancer et éviter les
+collisions ; chaque train arrivé à destination et chaque arrêt en gare
+rapportent de l'argent ; améliorez la gare (abri → maison de gare → grande
+gare), augmentez la fréquence, équipez le passage à niveau de barrières ou
+construisez un pont routier, ouvrez une troisième ligne, installez la
+signalisation automatique. Progression sauvegardée, gains pendant l'absence.
+Code : `src/arcade/`.
+
 ## Ce qui fonctionne (vérifié)
 
 - **Niveau de référence** (4,7 km de ligne électrifiée à voie unique) : trois

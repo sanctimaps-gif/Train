@@ -75,6 +75,25 @@ export class Engine {
     this.world = world;
     this.cameraSystem?.dispose();
     this.cameraSystem = new CameraSystem(this.camera, this.renderer.domElement, { heightAt: (x, z) => world.terrain.heightAt(x, z), colliders: world.colliders });
+    if (world.isArcade) {
+      // vue plongeante façon maquette : orbite limitée, déplacement au doigt
+      const c = this.cameraSystem.controls;
+      const v = world.def.view;
+      // écran en portrait (téléphone) : la ligne principale est orientée verticalement
+      const portrait = this.container.clientHeight > this.container.clientWidth * 1.1;
+      const tg = portrait && v.portraitTarget ? v.portraitTarget : v.target;
+      const off = portrait && v.portraitOffset ? v.portraitOffset : v.offset;
+      c.target.set(tg[0], world.def.railHeight + tg[1], tg[2]);
+      this.camera.position.copy(c.target).add(new THREE.Vector3(...off));
+      c.minPolarAngle = 0.35; c.maxPolarAngle = 1.05;
+      c.minDistance = 50; c.maxDistance = 420;
+      c.screenSpacePanning = false;
+      c.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+      c.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+      this.camera.fov = 40; this.camera.updateProjectionMatrix();
+      return;
+    }
+    this.camera.fov = 55; this.camera.updateProjectionMatrix();
     const tv = world.trainVisuals[0];
     this.cameraSystem.target = tv;
     world.trainVisuals.forEach((v) => v.update({}));

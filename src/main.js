@@ -15,6 +15,9 @@ import { SaveSystem } from './game/SaveSystem.js';
 import { Store } from './game/Store.js';
 import { Progression } from './game/Missions.js';
 import { PRICES } from './game/Economy.js';
+import { ArcadeWorld } from './arcade/ArcadeWorld.js';
+import { ArcadeUI } from './arcade/ArcadeUI.js';
+import { ARCADE_LEVEL } from './arcade/arcadeLevel.js';
 
 class Game {
   constructor() {
@@ -46,7 +49,8 @@ class Game {
     document.getElementById('boot')?.remove();
     this.engine.start();
     this.engine.frameListeners.add((dt) => this._frame(dt));
-    window.addEventListener('beforeunload', () => { if (this.world && this.mode !== 'challenge') this.saveGame('auto', true); });
+    window.addEventListener('beforeunload', () => { if (this.mode === 'arcade') this.saveArcade(); else if (this.world && this.mode !== 'challenge') this.saveGame('auto', true); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'arcade') this.saveArcade(); });
     document.addEventListener('pointerdown', () => this.engine.audio.start(), { once: true });
     this.ui.mainMenu();
   }
@@ -166,8 +170,59 @@ class Game {
     return svc;
   }
 
+  // ------------------------------------------------------------------ mode Aiguilleur
+  async startArcade() {
+    this.engine.audio.start();
+    this.quitWorld();
+    try {
+      this.ui.showLoading('Chargement des modèles 3D', 0);
+      await this.engine.modelsReady;
+      const save = this.saves.load('aiguilleur')?.data ?? {};
+      this.engine.suspended = true;
+      const world = new ArcadeWorld(this.engine, ARCADE_LEVEL, save);
+      await world.build((label, f) => this.ui.showLoading(label, f));
+      this.world = world;
+      this.mode = 'arcade';
+      this.engine.setWorld(world);
+      this.engine.suspended = false;
+      this.engine.paused = false; this.engine.simSpeed = 1;
+      this.ui.hideLoading();
+      this.ui.screen.classList.add('hidden');
+      this.arcadeUI = new ArcadeUI(document.getElementById('ui'), this, world);
+      // gains pendant l'absence (30 % du rythme moyen, 2 h au plus)
+      if (save.savedAt && save.incomePerMinute > 0) {
+        const minutes = Math.min(120, (Date.now() - save.savedAt) / 60000);
+        const gain = Math.round(minutes * save.incomePerMinute * 0.3);
+        if (gain > 0) { world.state.money += gain; this.ui.toast(`Pendant votre absence, vos trains ont rapporté ${gain.toLocaleString('fr-FR')} €.`, 'ok'); }
+      }
+    } catch (e) {
+      console.error(e);
+      this.engine.suspended = false;
+      this.ui.hideLoading();
+      this.ui.toast(`Erreur de chargement : ${e.message}`, 'error');
+      this.ui.mainMenu();
+    }
+  }
+
+  saveArcade() {
+    if (this.mode === 'arcade' && this.world) this.saves.save('aiguilleur', this.world.serialize());
+  }
+
+  quitArcade() {
+    this.saveArcade();
+    this.arcadeUI?.dispose(); this.arcadeUI = null;
+    this.quitWorld();
+    this.ui.mainMenu();
+  }
+
   _frame(dt) {
     const w = this.world; if (!w) return;
+    if (this.mode === 'arcade') {
+      this.arcadeUI?.update();
+      this.autosaveTimer += dt;
+      if (this.autosaveTimer > 20) { this.autosaveTimer = 0; this.saveArcade(); }
+      return;
+    }
     this.hudTimer -= dt;
     if (this.hudTimer <= 0) { this.hudTimer = 0.3; this.ui.updateHud(); }
     this.missionTimer -= dt;
@@ -202,6 +257,7 @@ class Game {
   }
 
   quitWorld() {
+    this.arcadeUI?.dispose(); this.arcadeUI = null;
     if (!this.world) return;
     this.world.dispose();
     this.engine.world = null;
