@@ -15,6 +15,10 @@ export const PRICES = {
   'ter-3': 1_850_000 / 20,      // prix de jeu (échelle réduite pour la progression)
   'freight-containers': 2_400_000 / 20,
   'classic-express': 1_600_000 / 20,
+  'commuter-2': 1_500_000 / 20,
+  'hst-set': 3_200_000 / 20,
+  'steam-heritage': 900_000 / 20,
+  'freight-mixed': 2_200_000 / 20,
   trackKm: 45000,
   station: 60000,
 };

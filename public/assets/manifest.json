@@ -1,6 +1,115 @@
 {
   "version": 1,
-  "_doc": "Associe un emplacement d'asset à un fichier réel (chemins relatifs à public/assets/). Voir docs/ASSETS.md. Tant qu'un emplacement n'est pas listé ici, le modèle provisoire procédural est utilisé.",
-  "models": {},
-  "textures": {}
+  "_doc": "Associe un emplacement d'asset à un fichier réel (chemins relatifs à public/assets/). Voir docs/ASSETS.md. Les emplacements absents utilisent le modèle provisoire procédural.",
+  "models": {
+    "locomotives/vinish-commuter": {
+      "file": "models/locomotives/vinish-commuter-train.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "\"Commuter Train\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "locomotives/vinish-electric": {
+      "file": "models/locomotives/vinish-electric-locomotive.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "\"Electric Locomotive\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "locomotives/vinish-steam": {
+      "file": "models/locomotives/vinish-steam-locomotive.glb",
+      "forward": "+z",
+      "fit": "none",
+      "rig": {
+        "bogieFront": "Leading_Bogie",
+        "bogieRear": "Tender_Bogie_2"
+      },
+      "credit": "\"Steam Locomotive\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "locomotives/model-electric-blue": {
+      "file": "models/locomotives/electric-locomotive.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "locomotives/model-diesel": {
+      "file": "models/locomotives/diesel-locomotive.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "locomotives/model-hst": {
+      "file": "models/locomotives/high-speed-train.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "locomotives/model-steam-small": {
+      "file": "models/locomotives/steam-train.glb",
+      "forward": "+z",
+      "fit": "none",
+      "hide": [
+        "steam-train_track"
+      ],
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "wagons/model-passenger": {
+      "file": "models/wagons/passenger-car.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "wagons/model-caboose": {
+      "file": "models/wagons/caboose.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "wagons/model-coal-tender": {
+      "file": "models/wagons/coal-tender.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "wagons/model-boxcar": {
+      "file": "models/wagons/boxcar.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "wagons/model-hopper": {
+      "file": "models/wagons/hopper-car.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "wagons/model-flatcar": {
+      "file": "models/wagons/flatcar.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "wagons/model-container": {
+      "file": "models/wagons/freight-container-car.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "Fourni par l'utilisateur — licence non indiquée dans le fichier"
+    },
+    "rails/track-module": {
+      "file": "models/rails/vinish-railway-track.glb",
+      "forward": "+z",
+      "fit": "none",
+      "credit": "\"Railway Track\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    }
+  },
+  "textures": {
+    "ballast": {
+      "_credit": "\"Railway Track\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 (textures extraites)",
+      "map": "textures/vinish-track/ballast.jpg",
+      "normalMap": "textures/vinish-track/ballast_normal.jpg"
+    },
+    "sleeper": {
+      "_credit": "\"Railway Track\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 (textures extraites)",
+      "map": "textures/vinish-track/concrete.jpg",
+      "normalMap": "textures/vinish-track/concrete_normal.jpg"
+    }
+  }
 }

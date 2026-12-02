@@ -80,10 +80,13 @@ les vues liées au train, glisser à la souris oriente le regard.
 
 ## Modèles 3D et textures
 
-Aucun asset externe n'est inclus ni téléchargé. Chaque objet utilise un
-**modèle provisoire procédural** et peut être remplacé par un fichier
-**GLB / GLTF / OBJ** réel (manifeste ou glisser-déposer dans le jeu), avec
-textures PBR. Voir **[docs/ASSETS.md](docs/ASSETS.md)**.
+Chaque objet occupe un emplacement remplaçable par un fichier **GLB / GLTF /
+OBJ** réel (manifeste ou glisser-déposer dans le jeu), avec textures PBR ;
+à défaut, un **modèle provisoire procédural** est utilisé.
+15 modèles réels fournis sont intégrés (automotrice, locomotives électrique,
+diesel et à vapeur, rame grande vitesse, voitures, wagons, module de voie) ;
+crédits et licences dans **[CREDITS.md](CREDITS.md)**, détails dans
+**[docs/ASSETS.md](docs/ASSETS.md)**.
 
 ## Documentation
 

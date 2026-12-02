@@ -117,7 +117,10 @@ export class CameraSystem {
         const b = lead.rig.bogies[0] ?? lead.bodyHolder;
         const bp = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
         const right = new THREE.Vector3().setFromMatrixColumn(leadM, 2).multiplyScalar(dirSign);
-        pos = bp.clone().addScaledVector(right, 3.2).addScaledVector(fwd, 2.5).add(new THREE.Vector3(0, 0.9, 0));
+        // côté sans quai ni bâtiment (le quai est du côté du bâtiment voyageurs)
+        const blocked = (p) => this.colliders.some((c) => c.box.clone().expandByScalar(12).containsPoint(p));
+        if (this._sideSign === undefined) this._sideSign = blocked(bp.clone().addScaledVector(right, 3.2)) ? -1 : 1;
+        pos = bp.clone().addScaledVector(right, 3.4 * this._sideSign).addScaledVector(fwd, 2.5).add(new THREE.Vector3(0, 0.9, 0));
         look = bp.clone().add(new THREE.Vector3(0, 0.6, 0));
         break;
       }

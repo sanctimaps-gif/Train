@@ -147,7 +147,13 @@ const AXES = {
  * Le modèle est placé dans un groupe parent ; le modèle source n'est pas modifié.
  */
 export function normalizeModel(object, opts = {}) {
-  const { forward = '+x', up = '+y', scale = 1, fit = null, align = 'bottom-center', offset = [0, 0, 0], rotationY = 0 } = opts;
+  const { forward = '+x', up = '+y', scale = 1, fit = null, align = 'bottom-center', offset = [0, 0, 0], rotationY = 0, hide = [] } = opts;
+  // nœuds à masquer (ex. morceau de voie inclus dans un modèle de locomotive)
+  if (hide.length) {
+    const doomed = [];
+    object.traverse((o) => { if (hide.includes(o.name)) doomed.push(o); });
+    for (const o of doomed) o.removeFromParent();
+  }
   const inner = new THREE.Group();
   inner.name = 'normalized';
   inner.add(object);

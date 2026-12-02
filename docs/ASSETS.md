@@ -5,10 +5,37 @@ Le projet fonctionne entièrement avec des **modèles provisoires procéduraux**
 **emplacement d'asset** (`src/assets/AssetSlots.js`) qui peut être remplacé
 par un modèle réel sans toucher au code du jeu.
 
-Aucun modèle externe n'est fourni : les sites listés (Sketchfab, CGTrader,
-TurboSquid, Poly Haven, ambientCG, BlenderKit, Kenney…) n'ont pas été
-consultés. Vérifiez toujours la **licence** d'un modèle avant de l'intégrer
-(CC0, CC-BY avec attribution, licence commerciale…).
+Vérifiez toujours la **licence** d'un modèle avant de l'intégrer (CC0,
+CC-BY avec attribution, licence commerciale…).
+
+## Modèles intégrés au projet
+
+15 modèles fournis sont déclarés dans `public/assets/manifest.json`
+(crédits dans `CREDITS.md`) :
+
+| Emplacement | Fichier | Pièces animées détectées |
+|---|---|---|
+| locomotives/vinish-commuter | vinish-commuter-train.glb (CC BY 4.0) | 2 bogies, 4 essieux, 10 vantaux de portes, pantographe, feux |
+| locomotives/vinish-electric | vinish-electric-locomotive.glb (CC BY 4.0) | 2 bogies, 4 essieux, 2 portes, 2 pantographes (celui de l'arrière se lève) |
+| locomotives/vinish-steam | vinish-steam-locomotive.glb (CC BY 4.0) | bogie avant + bogie arrière du tender, 9 essieux (dont roues motrices), 4 bielles |
+| rails/track-module | vinish-railway-track.glb (CC BY 4.0) | — (textures de ballast et de traverses extraites pour la voie) |
+| locomotives/model-electric-blue, model-diesel, model-hst, model-steam-small ; wagons/model-passenger, model-caboose, model-coal-tender, model-boxcar, model-hopper, model-flatcar, model-container | fichiers sans licence indiquée | caisse d'un seul tenant (roues non animables) ; roues et bielles animées pour model-steam-small |
+
+Ces modèles alimentent de nouvelles entrées du catalogue
+(`RollingStockCatalog.js`, dimensions mesurées sur les modèles) et de
+nouvelles compositions : `commuter-2` (TER du niveau de référence),
+`freight-mixed` (fret du niveau de référence), `steam-heritage`, `hst-set`.
+
+Remarques :
+- les deux fichiers `curved-track.glb.html` et `turnout-track.glb.html`
+  reçus sont des pages web « Page not found », pas des modèles ;
+- le module de voie (39 740 triangles pour 6 m) n'est pas répété le long des
+  4,7 km de ligne (≈ 30 millions de triangles) : la voie reste générée en
+  continu (exacte en courbe et aux aiguillages) mais utilise ses textures ;
+- le kit Kenney « Train Kit » (CC0) n'a pas été intégré : ses trains sont
+  stylisés au format jouet (≈ 2,4 m de long pour 1,1 m de large) ; les
+  étirer à 20 m produirait des véhicules de 9 m de large. Il conviendrait à
+  un mode « maquette » ou à une vue très lointaine.
 
 ## Formats pris en charge
 
@@ -93,15 +120,23 @@ Les pièces mobiles sont reconnues **par leur nom de nœud** (nœuds glTF ou
 groupes OBJ). Le même code anime les modèles provisoires et les modèles
 importés (`src/assets/AnimationRig.js`).
 
+Les pièces sont animées **dans le repère du véhicule**, quels que soient
+les axes internes du modèle (un modèle orienté +Z avec pivots dans son
+propre repère fonctionne sans retouche). Si le nom ne suffit pas, le
+manifeste accepte une correspondance explicite :
+`"rig": { "bogieFront": "Leading_Bogie", "bogieRear": "Tender_Bogie_2" }`,
+et `"hide": ["nom_du_noeud"]` masque une pièce (ex. voie incluse dans un
+modèle de locomotive).
+
 | Nom du nœud | Animation |
 |---|---|
-| `bogie_front`, `bogie_rear` (ou `bogie_1`, `bogie_2`) | Pivots de bogies : détachés de la caisse et posés exactement sur la voie (orientation, pente, dévers). La caisse repose sur la corde entre les deux pivots. |
-| `wheel*`, `axle*`, `wheelset*` | Rotation autour de l'axe Z local, proportionnelle à la distance parcourue (`userData.radius` = rayon de la roue si différent de celui du véhicule). |
-| `door_L_*`, `door_R_*` | Porte louvoyante-coulissante : sortie (`plug`, m) puis coulissement (`slide`, m, signé). |
-| `pantograph*` avec enfants `panto_lower`, `panto_upper`, `panto_head` | Levée/descente ; l'archet reste horizontal (`userData.l1`, `l2`, `reach`). |
-| `rod*` | Bielles (vapeur) : mouvement circulaire de rayon `userData.crank`. |
-| `light_head_F*`, `light_tail_F*`, `light_head_R*`, `light_tail_R*` | Feux avant/arrière de l'extrémité F (avant du modèle) ou R. Allumés selon le sens de marche. |
-| `interior*` | Éclairage intérieur (nuit). |
+| `bogie_front`, `bogie_rear`, `Bogie_Front`, `Leading_Bogie`… (le plus en avant et le plus en arrière) | Pivots de bogies : détachés de la caisse et posés exactement sur la voie (orientation, pente, dévers). La caisse repose sur la corde entre les deux pivots. |
+| `wheel*`, `*Wheelset*`, `axle*`, `Driver_*` | Rotation autour de l'axe transversal du véhicule, proportionnelle à la distance ; rayon mesuré automatiquement (ou `userData.radius`). |
+| `door_L_*`, `Door_FL1a`, `Door_RR1b`… | Porte louvoyante-coulissante ; côté déduit de la position ; les vantaux « a »/« b » s'écartent. `slide`, `plug` réglables. |
+| `pantograph*` avec sous-pièces `*lower`, `*upper`, `*head` | Levée/descente par rotation des articulations ; avec deux pantographes, seul celui de l'arrière (sens de marche) est levé. |
+| `*rod*` | Bielles : mouvement circulaire de rayon `userData.crank`. |
+| `light_head_F*`, `light_tail_R*`, `*head*lens*`, `*tail*lens*`, `*marker*`, matériaux `Lamp_Glow` / `Glow_Red` | Feux avant/arrière, extrémité déduite de la position (ou les deux). |
+| `interior*`, matériau `Light` | Éclairage intérieur (nuit). |
 
 Les valeurs `slide`, `plug`, `radius`, `crank`, `axis`… se règlent via les
 **extras glTF** (Blender : *Propriétés personnalisées* de l'objet, exportées

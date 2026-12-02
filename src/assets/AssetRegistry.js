@@ -70,7 +70,7 @@ export class AssetRegistry {
       // normalisation d'un clone de référence pour mesurer et diagnostiquer
       const probe = AssetLoader.clone(res.scene);
       const fit = this._fitFor(slot, entry);
-      const norm = normalizeModel(probe, { forward: entry.forward ?? '+x', up: entry.up ?? '+y', scale: entry.scale ?? 1, fit, offset: entry.offset, rotationY: entry.rotationY ?? 0 });
+      const norm = normalizeModel(probe, { forward: entry.forward ?? '+x', up: entry.up ?? '+y', scale: entry.scale ?? 1, fit, offset: entry.offset, rotationY: entry.rotationY ?? 0, hide: entry.hide ?? [] });
       const info = inspectModel(norm.group);
       const warnings = [];
       if (slot.expected) {
@@ -106,8 +106,10 @@ export class AssetRegistry {
     if (real) {
       const clone = AssetLoader.clone(real.scene);
       const e = real.entry;
-      const { group } = normalizeModel(clone, { forward: e.forward ?? '+x', up: e.up ?? '+y', scale: e.scale ?? 1, fit: this._fitFor(slot, e), offset: e.offset, rotationY: e.rotationY ?? 0 });
+      const { group } = normalizeModel(clone, { forward: e.forward ?? '+x', up: e.up ?? '+y', scale: e.scale ?? 1, fit: this._fitFor(slot, e), offset: e.offset, rotationY: e.rotationY ?? 0, hide: e.hide ?? [] });
       group.userData.slot = id; group.userData.source = 'model';
+      group.userData.rigMap = e.rig ?? {};
+      group.userData.credit = e.credit ?? null;
       return { object: group, source: 'model', animations: real.animations };
     }
     const builder = placeholderBuilders.get(slot.placeholder);

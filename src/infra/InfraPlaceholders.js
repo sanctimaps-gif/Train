@@ -23,6 +23,18 @@ registerPlaceholder('sleeper', (p, ctx) => {
   return g;
 });
 
+registerPlaceholder('trackModule', (p, ctx) => {
+  // module de voie de 6 m (le long de X), rail à y = 0,4 comme le modèle de référence
+  const g = new THREE.Group();
+  const bal = new THREE.Shape([[-3, 0], [3, 0], [3, 0.2], [-3, 0.2]].map(([a, b]) => new THREE.Vector2(a, b)));
+  void bal;
+  g.add(mesh(box(6, 0.22, 4.2, 0, 0.11, 0), M(ctx, 'ballast')));
+  const sl = []; for (let i = 0; i < 10; i++) sl.push(box(0.26, 0.2, 2.5, -2.7 + i * 0.6, 0.3, 0));
+  g.add(mesh(merge(sl), M(ctx, 'sleeper')));
+  g.add(mesh(merge([box(6, 0.17, 0.07, 0, 0.315, 0.7535), box(6, 0.17, 0.07, 0, 0.315, -0.7535)]), M(ctx, 'rail')));
+  return g;
+});
+
 registerPlaceholder('bufferStop', (p, ctx) => {
   const g = new THREE.Group();
   const frame = [];

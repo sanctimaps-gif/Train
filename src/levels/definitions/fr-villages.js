@@ -96,9 +96,9 @@ export default {
   ],
 
   trains: [
-    { id: 'TER-1', name: 'TER 871401', consist: 'ter-3', startPlatform: 'SA-1', dir: 1,
+    { id: 'TER-1', name: 'TER 871401', consist: 'commuter-2', startPlatform: 'SA-1', dir: 1,
       timetable: [{ station: 'SA', platforms: ['SA-1'], dwell: 45 }, { station: 'PF', platforms: ['PF-1', 'PF-2'], dwell: 40 }, { station: 'MV', platforms: ['MV-1'], dwell: 60 }, { station: 'PF', platforms: ['PF-1', 'PF-2'], dwell: 40 }] },
-    { id: 'FRET-1', name: 'Fret 58210', consist: 'freight-containers', startPlatform: 'MV-1', dir: -1,
+    { id: 'FRET-1', name: 'Fret 58210', consist: 'freight-mixed', startPlatform: 'MV-1', dir: -1,
       timetable: [{ station: 'MV', platforms: ['MV-1'], dwell: 90 }, { station: 'PF', platforms: ['PF-2', 'PF-1'], dwell: 30 }, { station: 'SA', platforms: ['SA-1'], dwell: 90 }, { station: 'PF', platforms: ['PF-2', 'PF-1'], dwell: 30 }] },
   ],
 

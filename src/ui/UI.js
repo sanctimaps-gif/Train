@@ -68,6 +68,7 @@ export class UI {
         item('Paramètres', () => this.settings()),
       ),
       h('div', { class: 'profile' }, `Rang ${g.progression.rank} · ${g.progression.xp} XP`),
+      h('div', { class: 'credits' }, 'Modèles 3D : « Commuter Train », « Electric Locomotive », « Steam Locomotive », « Railway Track » par vinish.dev (vinish.dev/free-3d-models) — licence CC BY 4.0. Autres modèles fournis par l\'utilisateur. Détails : CREDITS.md et Collection.'),
     ));
   }
 
@@ -249,6 +250,7 @@ export class UI {
           h('p', {}, `Catégorie : ${st.category} · Époque : ${st.era}`),
           h('p', {}, `Longueur ${st.length} m · Largeur ${st.width} m · Masse ${st.mass} t · Vitesse max ${st.maxSpeed} km/h${st.power ? ` · Puissance ${st.power} kW` : ''}${st.seats ? ` · ${st.seats} places` : ''}`),
           h('p', {}, `Modèle : ${r.source === 'model' ? 'modèle 3D importé' : 'modèle provisoire procédural'} · ${r.info.triangles.toLocaleString('fr-FR')} triangles · ${r.info.meshes} maillages`),
+          this.game.engine.registry.entries.get(st.assetSlot)?.credit ? h('p', { class: 'meta' }, `Crédit : ${this.game.engine.registry.entries.get(st.assetSlot).credit}`) : null,
           h('p', {}, `Pièces animées : ${r.rig.bogies} bogies, ${r.rig.wheels} essieux/roues, ${r.rig.doors} portes, ${r.rig.pantographs} pantographe(s), ${r.rig.rods} bielles`),
           ...r.rig.warnings.map((w) => h('p', { class: 'warn' }, w)));
       } }, st.name));
@@ -302,6 +304,7 @@ export class UI {
       slot.expected ? h('p', { class: 'meta' }, `Dimensions de référence : ${slot.expected.length} × ${slot.expected.height} × ${slot.expected.width} m (ajustement automatique : ${slot.fit ?? 'aucun'})`) : null,
       slot.rig ? h('p', { class: 'meta' }, `Nœuds animés attendus : ${slot.rig.join(', ')}`) : null,
       st.message ? h('p', { class: st.state === 'error' ? 'error' : '' }, st.message) : null,
+      entry?.credit ? h('p', { class: 'meta' }, `Crédit : ${entry.credit}`) : null,
       ...(st.warnings ?? []).map((w) => h('p', { class: 'warn' }, w)),
       ...(r.rig.warnings ?? []).filter(() => slot.animated).map((w) => h('p', { class: 'warn' }, w)),
       drop,
@@ -402,9 +405,10 @@ export class UI {
     const envWeather = h('select', { onchange: (ev) => { world.weather.auto = ev.target.value === 'auto'; if (ev.target.value !== 'auto') world.weather.set(ev.target.value, 15); } }, h('option', { value: 'auto' }, 'Automatique (climat)'), ...Object.entries(WEATHER_TYPES).map(([k, v]) => h('option', { value: k }, v.label)));
     const hour = h('input', { type: 'range', min: 0, max: 23.9, step: 0.1, value: world.time.hour });
     hour.addEventListener('input', () => { world.time.hour = +hour.value; });
+    const buySel = h('select', {}, ...['commuter-2', 'hst-set', 'steam-heritage', 'ter-3', 'classic-express'].map((c) => h('option', { value: c }, `${CONSISTS[c].name} — ${fmtMoney(PRICES[c])}`)));
     const env = h('div', { class: 'hud-env' }, h('label', {}, 'Saison ', envSeason), h('label', {}, 'Météo ', envWeather), h('label', {}, 'Heure ', hour),
       h('button', { onclick: () => { const t = e.cameraSystem.target; if (t) e.audio.horn(new (t.group.position.constructor)().setFromMatrixPosition(t.leadVisual().bodyHolder.matrixWorld), true); } }, '📯 Avertisseur'),
-      h('button', { onclick: () => g.buyTrain() }, `🚆 Acheter un automoteur (${fmtMoney(PRICES['ter-3'])})`),
+      buySel, h('button', { onclick: () => g.buyTrain(buySel.value) }, '🚆 Acheter et mettre en service'),
       h('button', { onclick: () => g.saveGame('manuelle') }, '💾 Sauvegarder'));
     this.hud.replaceChildren(top, trains, missions, cams, env);
     this.hudRefs = { top, trains, missions, cams, hour, season: envSeason, world, mode };

@@ -46,11 +46,16 @@ ou contrôlé visuellement dans le navigateur.
 - **Cascaded shadow maps**, réflexions en espace écran, éclairage global
   dynamique : ⬜.
 
+## Modèles réels intégrés
+
+15 modèles 3D réels sont intégrés (voir docs/ASSETS.md et CREDITS.md) ; le
+TER et le train de fret du niveau de référence les utilisent. 11 d'entre
+eux n'ont pas de licence indiquée : à vérifier avant diffusion publique.
+
 ## Prochaines étapes proposées
 
-1. Intégrer de vrais modèles (licences vérifiées) dans les emplacements
-   prioritaires : automotrice, locomotive, wagons, bâtiment voyageurs,
-   arbres.
+1. Modèles réels pour les bâtiments (gare, maisons), les arbres et les
+   ouvrages (emplacements prêts).
 2. Outil de pose de voies (droites/courbes raccordées, aiguillages) et de
    gares dans le mode construction.
 3. Voyageurs animés sur les quais (navigation sur zones praticables).

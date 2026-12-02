@@ -55,8 +55,10 @@ export class Train {
       v.sFront = front;
       const c = front - v.stock.length / 2;
       v.sCenter = c;
-      v.bogieS[0] = c + v.stock.bogieCenters / 2;
-      v.bogieS[1] = c - v.stock.bogieCenters / 2;
+      // pivots (éventuellement décentrés) ; un véhicule retourné inverse avant/arrière
+      const [of, or] = v.stock.bogieOffsets ?? [v.stock.bogieCenters / 2, -v.stock.bogieCenters / 2];
+      v.bogieS[0] = c + (v.flipped ? -or : of);
+      v.bogieS[1] = c + (v.flipped ? -of : or);
       front -= v.stock.length + COUPLER_GAP;
     }
   }

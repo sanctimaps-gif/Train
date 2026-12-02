@@ -53,7 +53,7 @@ const glb = await page.evaluate(async () => {
   const data = await new GLTFExporter().parseAsync(root, { binary: true });
   const file = new File([data], 'loco_test.glb', { type: 'model/gltf-binary' });
   const g = window.game, reg = g.engine.registry;
-  const slot = 'locomotives/emu-regional-cab';
+  const slot = g.world.trainVisuals[0].vehicles[0].vehicle.stock.assetSlot;
   const st = await reg.assignFiles(slot, [file], { forward: '+z', up: '+y' });
   const tv = g.world.trainVisuals[0];
   const vv = tv.vehicles.find((v) => v.vehicle.stock.assetSlot === slot);
@@ -81,12 +81,32 @@ check(obj.state === 'model' && obj.source === 'model', 'OBJ chargé et utilisé'
 // --- retour au modèle provisoire ---
 const back = await page.evaluate(async () => {
   const reg = window.game.engine.registry;
-  await reg.reset('locomotives/emu-regional-cab');
-  await reg.reset('rails/buffer-stop');
   const vv = window.game.world.trainVisuals[0].vehicles[0];
-  return { source: vv.instance.source, bogies: vv.rig.bogies.length };
+  await reg.reset(vv.vehicle.stock.assetSlot); // revient au modèle du manifeste
+  await reg.reset('rails/buffer-stop');           // revient au modèle provisoire
+  return { source: vv.instance.source, testGone: !vv.bodyHolder.getObjectByName('caisse_test'), bogies: vv.rig.bogies.length, buffer: reg.create('rails/buffer-stop').source };
 });
-check(back.source === 'placeholder' && back.bogies === 2, 'retour au modèle provisoire');
+check(back.source === 'model' && back.testGone && back.bogies === 2, 'retour au modèle du manifeste après réinitialisation');
+check(back.buffer === 'placeholder', 'retour au modèle provisoire quand le manifeste ne déclare rien');
+// --- modèles réels du manifeste chargés et animables ---
+const real = await page.evaluate(() => {
+  const g = window.game; const reg = g.engine.registry;
+  const failed = [...reg.entries.keys()].filter((id) => reg.status.get(id)?.state !== 'model');
+  const vv = g.world.trainVisuals[0].vehicles[0];
+  return { failed, rig: vv.rig.summary() };
+});
+check(real.failed.length === 0, `tous les modèles du manifeste sont chargés (${real.failed.join(', ') || 'ok'})`);
+check(real.rig.bogies === 2 && real.rig.wheels === 4 && real.rig.doors >= 4 && real.rig.pantographs === 1, `automotrice importée : bogies, roues, portes, pantographe animés (${JSON.stringify(real.rig)})`);
+
+// --- locomotive à vapeur importée : bogie avant, bogie de tender, roues motrices, bielles ---
+const steam = await page.evaluate(async () => {
+  const { AnimationRig } = await import('/src/assets/AnimationRig.js');
+  const obj = window.game.engine.registry.create('locomotives/vinish-steam').object;
+  const rig = new AnimationRig(obj);
+  return { ...rig.summary(), front: rig.bogies[0]?.name, rear: rig.bogies[1]?.name };
+});
+console.log(JSON.stringify(steam));
+check(steam.front === 'Leading_Bogie' && steam.rear === 'Tender_Bogie_2' && steam.wheels >= 9 && steam.rods >= 2, 'vapeur importée : bogies, roues motrices et bielles reconnus');
 
 // --- sauvegarde / chargement ---
 const save = await page.evaluate(async () => {

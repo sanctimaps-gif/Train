@@ -46,13 +46,21 @@ describe('Import de modèles', () => {
     const s = rig.summary();
     expect(s.bogies).toBe(2); expect(s.wheels).toBe(4); expect(s.doors).toBe(1);
     const w = rig.wheels[0].node; const q0 = w.quaternion.clone();
-    rig.setWheelAngle(1.0);
+    rig.setWheelAngle(1.0, rig.wheels[0].radius);
     expect(w.quaternion.angleTo(q0)).toBeCloseTo(1.0, 4);
-    const d = rig.doors[0]; const x0 = d.node.position.x;
+    // l'axe de rotation est l'axe transversal du véhicule (Z), même si le modèle était orienté +Z
+    const ax = rig.wheels[0].axis.clone().applyQuaternion(new THREE.Quaternion().setFromRotationMatrix(rig._inRoot(w)));
+    expect(Math.abs(ax.z)).toBeGreaterThan(0.99);
+    // déplacement mesuré dans le repère véhicule (X = avant), quel que soit le repère interne du modèle
+    const d = rig.doors[0];
+    const wp = () => { group.updateMatrixWorld(true); return new THREE.Vector3().setFromMatrixPosition(d.node.matrixWorld); };
+    const p0 = wp();
     rig.setDoors(1);
-    expect(Math.abs(d.node.position.x - x0)).toBeGreaterThan(1.2); // largeur de la porte
+    const p1 = wp();
+    expect(Math.abs(p1.x - p0.x)).toBeGreaterThan(1.2); // coulisse le long de la caisse, de la largeur de la porte
+    expect(Math.abs(p1.y - p0.y)).toBeLessThan(1e-6);
     rig.setDoors(0);
-    expect(d.node.position.x).toBeCloseTo(x0, 6);
+    expect(wp().distanceTo(p0)).toBeLessThan(1e-6);
   });
   it('statistiques de modèle', () => {
     const info = inspectModel(fakeLoco());

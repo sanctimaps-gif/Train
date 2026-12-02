@@ -48,6 +48,8 @@ class Game {
     this.engine.audio.start();
     this.quitWorld();
     try {
+      this.ui.showLoading('Chargement des modèles 3D', 0);
+      await this.engine.modelsReady;
       const def = await loadDefinition(meta);
       this.mode = opts.mode ?? 'career';
       const world = new World(this.engine, def, {
@@ -99,7 +101,7 @@ class Game {
     if (d.weather) world.weather.set(d.weather, 0);
     if (d.economy) { world.economy.money = d.economy.money; Object.assign(world.economy.totals, d.economy.totals); }
     world.simTime = d.simTime ?? 0;
-    for (let i = 0; i < (d.extraTrains?.length ?? 0); i++) this._spawnExtraTrain(world, true);
+    for (const c of d.extraTrains ?? []) this._spawnExtraTrain(world, typeof c === 'string' && c.includes('-') && !c.startsWith('TER-') ? c : 'commuter-2');
   }
 
   continueGame() {
@@ -123,18 +125,18 @@ class Game {
     if (!silent) this.ui.toast(ok ? `Partie sauvegardée (${slot}).` : 'Échec de la vérification de sauvegarde.', ok ? 'ok' : 'error');
   }
 
-  buyTrain() {
+  buyTrain(consist = 'commuter-2') {
     const w = this.world; if (!w) return;
-    const price = PRICES['ter-3'];
+    const price = PRICES[consist] ?? PRICES['ter-3'];
     if (this.mode !== 'sandbox' && !w.economy.canAfford(price)) { this.ui.toast('Budget insuffisant.', 'error'); return; }
-    const svc = this._spawnExtraTrain(w);
+    const svc = this._spawnExtraTrain(w, consist);
     if (!svc) { this.ui.toast('Aucun quai de terminus libre pour mettre le train en service. Réessayez plus tard.', 'error'); return; }
-    if (this.mode !== 'sandbox') w.economy.spend(price, 'Achat d\'un automoteur', w.simTime);
+    if (this.mode !== 'sandbox') w.economy.spend(price, `Achat : ${svc.train.name}`, w.simTime);
     w.missions.counters.trainsBought++;
     this.ui.toast(`${svc.train.name} mis en service.`, 'ok');
   }
 
-  _spawnExtraTrain(w) {
+  _spawnExtraTrain(w, consist = 'commuter-2') {
     const free = ['SA-1', 'MV-1'].find((id) => {
       const p = w.line.platforms.find((x) => x.id === id);
       return p.segment.occupiedBy.size === 0 && !p.segment.reservedBy;
@@ -145,8 +147,9 @@ class Game {
     const base = w.def.trains[0];
     const start = free === 'SA-1' ? 0 : 2;
     const timetable = [...base.timetable.slice(start), ...base.timetable.slice(0, start)];
-    const svc = w.addTrain({ id: `TER-${n}`, name: `TER 8714${String(n).padStart(2, '0')}`, consist: 'ter-3', startPlatform: free, dir: free === 'SA-1' ? 1 : -1, timetable, initialDwell: 60 });
-    w.extraTrains.push(svc.train.id);
+    const names = { 'commuter-2': 'TER', 'ter-3': 'TER', 'hst-set': 'Rapide', 'steam-heritage': 'Train vapeur', 'classic-express': 'Express' };
+    const svc = w.addTrain({ id: `T-${n}`, name: `${names[consist] ?? 'Train'} 8714${String(n).padStart(2, '0')}`, consist, startPlatform: free, dir: free === 'SA-1' ? 1 : -1, timetable, initialDwell: 60 });
+    w.extraTrains.push(consist);
     return svc;
   }
 

@@ -107,3 +107,4 @@ select, input[type=text] { background: #1a2430; color: var(--text); border: 1px 
   .main-menu, .detail, .collection { grid-template-columns: 1fr; }
   .hud-trains, .hud-missions { width: 46vw; font-size: 0.8em; }
 }
+.credits { position: fixed; bottom: 16px; right: 6vw; max-width: 46vw; color: var(--muted); font-size: 0.75em; text-align: right; }

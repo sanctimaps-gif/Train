@@ -62,11 +62,13 @@ export class VehicleVisual {
       // bogie "avant du modèle" = côté +X ; si le véhicule est retourné il est à l'arrière
       const frontFrame = v.flipped ? fR : fF;
       const rearFrame = v.flipped ? fF : fR;
-      frameToMatrix(frontFrame, _m, v.flipped); _m.decompose(bf.position, bf.quaternion, bf.scale);
-      frameToMatrix(rearFrame, _m, v.flipped); _m.decompose(br.position, br.quaternion, br.scale);
+      frameToMatrix(frontFrame, _m, v.flipped); this.rig.placeBogie(bf, _m);
+      frameToMatrix(rearFrame, _m, v.flipped); this.rig.placeBogie(br, _m);
     }
     // caisse : milieu des pivots, axe = corde entre pivots, haut = moyenne des haut de voie
-    _p.set((fF.position[0] + fR.position[0]) / 2, (fF.position[1] + fR.position[1]) / 2, (fF.position[2] + fR.position[2]) / 2);
+    // origine du modèle (centre du véhicule) sur la corde entre pivots, même si les bogies sont décentrés
+    const k = (v.sCenter - v.bogieS[1]) / Math.max(0.01, v.bogieS[0] - v.bogieS[1]);
+    _p.set(fR.position[0] + (fF.position[0] - fR.position[0]) * k, fR.position[1] + (fF.position[1] - fR.position[1]) * k, fR.position[2] + (fF.position[2] - fR.position[2]) * k);
     _t.set(fF.position[0] - fR.position[0], fF.position[1] - fR.position[1], fF.position[2] - fR.position[2]).normalize();
     _u.set(fF.up[0] + fR.up[0], fF.up[1] + fR.up[1], fF.up[2] + fR.up[2]).normalize();
     if (v.flipped) _t.negate();
@@ -79,7 +81,7 @@ export class VehicleVisual {
 
     this.rig.setWheelAngle(v.wheelAngle, st.wheelRadius);
     this.rig.setDoors(v.doorOpen, state.doorSide ?? 'both');
-    this.rig.setPantograph(v.pantograph);
+    this.rig.setPantograph(v.pantograph, v.flipped ? 1 : -1);
     const key = `${state.headEnd}|${state.tailEnd}|${state.interior.toFixed(2)}|${state.lightIntensity.toFixed(2)}`;
     if (key !== this.lastLights) {
       this.lastLights = key;

@@ -33,6 +33,7 @@ for (const st of Object.values(ROLLING_STOCK)) {
 // --- voie ---
 add({ id: 'rails/sleeper', category: 'rails', label: 'Traverse béton bi-bloc', placeholder: 'sleeper', expected: { length: 0.3, width: 2.4, height: 0.22 }, fit: 'width' });
 add({ id: 'rails/buffer-stop', category: 'rails', label: 'Heurtoir', placeholder: 'bufferStop', expected: { length: 2.2, width: 3.0, height: 1.4 } });
+add({ id: 'rails/track-module', category: 'rails', label: 'Module de voie 6 m (ballast, traverses, rails)', placeholder: 'trackModule', expected: { length: 6, width: 4.2, height: 0.4 }, fit: null });
 add({ id: 'rails/signal', category: 'rails', label: 'Signal lumineux', placeholder: 'signal', expected: { length: 0.6, width: 0.6, height: 5.2 }, fit: 'height', rig: ['lamp_red', 'lamp_green', 'lamp_yellow'] });
 add({ id: 'rails/catenary-mast', category: 'rails', label: 'Poteau caténaire avec console', placeholder: 'catenaryMast', expected: { length: 0.4, width: 3.6, height: 7.6 }, fit: 'height' });
 add({ id: 'rails/switch-stand', category: 'rails', label: "Moteur d'aiguille", placeholder: 'switchMotor', expected: { length: 1.2, width: 0.6, height: 0.5 } });

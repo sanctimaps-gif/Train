@@ -50,7 +50,11 @@ export class Engine {
     this._loop = this._loop.bind(this);
   }
 
-  async init() { await this.registry.init(); }
+  async init() {
+    await this.registry.init();
+    // chargement des modèles réels du manifeste en arrière-plan (attendu avant un niveau)
+    this.modelsReady = this.registry.preload();
+  }
 
   resize() {
     const w = this.container.clientWidth, h = this.container.clientHeight;
