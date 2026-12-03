@@ -54,6 +54,11 @@ eux n'ont pas de licence indiquée : à vérifier avant diffusion publique.
 
 ## Prochaines étapes proposées
 
+- Jeu principal : nouvelles régions (le contenu est dans `src/idle/regions.js`),
+  animations de chargement (grue, wagons qui se remplissent), personnages
+  « chefs de gare » illustrés, investisseurs / prestige, sons propres à
+  chaque marchandise.
+
 1. Modèles réels pour les bâtiments (gare, maisons), les arbres et les
    ouvrages (emplacements prêts).
 2. Outil de pose de voies (droites/courbes raccordées, aiguillages) et de

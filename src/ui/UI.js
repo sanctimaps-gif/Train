@@ -52,14 +52,15 @@ export class UI {
   // ------------------------------------------------------------------ menu
   mainMenu() {
     const g = this.game;
-    const latest = g.saves.list().find((s) => s.slot !== '__profile');
+    const latest = g.saves.list().find((s) => !['__profile', 'empire', 'aiguilleur'].includes(s.slot));
     const item = (label, fn, opts = {}) => h('button', { class: 'menu-item', onclick: fn, disabled: opts.disabled }, label, opts.sub ? h('small', {}, opts.sub) : null);
     this._show(h('div', { class: 'main-menu' },
       h('div', { class: 'brand' }, h('div', { class: 'logo' }, 'RAILWAY EMPIRE 3D'), h('div', { class: 'tag' }, 'Simulateur ferroviaire — construction, transport, gestion')),
       h('nav', {},
-        item('Jouer — Aiguilleur', () => g.startArcade(), { sub: 'Arrêtez et relancez les trains, évitez les collisions, développez votre réseau' }),
-        item('Nouvelle partie', () => g.startLevel('fr-villages', { mode: 'career' }), { sub: 'Simulation — Villages français' }),
-        item('Continuer', () => g.continueGame(), { disabled: !latest, sub: latest ? `Sauvegarde du ${new Date(latest.savedAt).toLocaleString('fr-FR')}` : 'Aucune sauvegarde' }),
+        item('Jouer', () => g.startIdle(), { sub: g.saves.load('empire') ? 'Reprendre votre réseau — vos trains ont continué de rouler' : 'Bâtissez votre empire ferroviaire : lignes, gares, trains, chefs de gare' }),
+        item('Défi Aiguilleur', () => g.startArcade(), { sub: 'Arrêtez et relancez les trains aux croisements, évitez les collisions' }),
+        item('Simulation de conduite', () => g.startLevel('fr-villages', { mode: 'career' }), { sub: 'Simulateur détaillé — Villages français' }),
+        item('Continuer la simulation', () => g.continueGame(), { disabled: !latest, sub: latest ? `Sauvegarde du ${new Date(latest.savedAt).toLocaleString('fr-FR')}` : 'Aucune sauvegarde' }),
         item('Carte du monde', () => this.worldMap()),
         item('Niveaux', () => this.levels()),
         item('Construction libre', () => this.sandboxSetup()),

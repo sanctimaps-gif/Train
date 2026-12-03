@@ -144,6 +144,20 @@ export class AudioSystem {
     });
   }
 
+  /** Petits sons d'interface (non spatialisés) : 'coin' (encaissement), 'click' (achat). */
+  play(kind) {
+    if (!this.ctx || !this.enabled) return;
+    const t = this.ctx.currentTime;
+    const notes = kind === 'coin' ? [[1318, 0], [1760, 0.07]] : [[880, 0], [1175, 0.05]];
+    for (const [f, d] of notes) {
+      const o = this.ctx.createOscillator(); o.type = kind === 'coin' ? 'triangle' : 'sine'; o.frequency.value = f;
+      const g = this.ctx.createGain(); g.gain.value = 0;
+      o.connect(g).connect(this.master);
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.08, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.25);
+      o.start(t + d); o.stop(t + d + 0.3);
+    }
+  }
+
   /** Signal sonore de fermeture des portes. */
   doorBeep(position) {
     if (!this.ctx) return;

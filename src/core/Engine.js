@@ -86,7 +86,7 @@ export class Engine {
       c.target.set(tg[0], world.def.railHeight + tg[1], tg[2]);
       this.camera.position.copy(c.target).add(new THREE.Vector3(...off));
       c.minPolarAngle = 0.35; c.maxPolarAngle = 1.05;
-      c.minDistance = 50; c.maxDistance = 420;
+      c.minDistance = 50; c.maxDistance = v.maxDistance ?? 420;
       c.screenSpacePanning = false;
       c.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
       c.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };

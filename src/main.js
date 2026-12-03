@@ -18,6 +18,10 @@ import { PRICES } from './game/Economy.js';
 import { ArcadeWorld } from './arcade/ArcadeWorld.js';
 import { ArcadeUI } from './arcade/ArcadeUI.js';
 import { ARCADE_LEVEL } from './arcade/arcadeLevel.js';
+import { IdleGame } from './idle/IdleGame.js';
+import { IdleWorld } from './idle/IdleWorld.js';
+import { IdleUI } from './idle/IdleUI.js';
+import { REGIONS, regionById } from './idle/regions.js';
 
 class Game {
   constructor() {
@@ -49,8 +53,12 @@ class Game {
     document.getElementById('boot')?.remove();
     this.engine.start();
     this.engine.frameListeners.add((dt) => this._frame(dt));
-    window.addEventListener('beforeunload', () => { if (this.mode === 'arcade') this.saveArcade(); else if (this.world && this.mode !== 'challenge') this.saveGame('auto', true); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'arcade') this.saveArcade(); });
+    window.addEventListener('beforeunload', () => { if (this.mode === 'idle') this.saveIdle(); else if (this.mode === 'arcade') this.saveArcade(); else if (this.world && this.mode !== 'challenge') this.saveGame('auto', true); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return;
+      if (this.mode === 'arcade') this.saveArcade();
+      if (this.mode === 'idle') this.saveIdle();
+    });
     document.addEventListener('pointerdown', () => this.engine.audio.start(), { once: true });
     this.ui.mainMenu();
   }
@@ -122,7 +130,7 @@ class Game {
   }
 
   continueGame() {
-    const latest = this.saves.list().find((s) => s.slot !== '__profile');
+    const latest = this.saves.list().find((s) => !['__profile', 'empire', 'aiguilleur'].includes(s.slot));
     if (latest) this.loadSave(latest.slot);
   }
 
@@ -168,6 +176,65 @@ class Game {
     const svc = w.addTrain({ id: `T-${n}`, name: `${names[consist] ?? 'Train'} 8714${String(n).padStart(2, '0')}`, consist, startPlatform: free, dir: free === 'SA-1' ? 1 : -1, timetable, initialDwell: 60 });
     w.extraTrains.push(consist);
     return svc;
+  }
+
+  // ------------------------------------------------------------------ jeu principal (gestion de lignes)
+  /** Sauvegarde : { current, regions: { id: état } }. */
+  get idleSave() {
+    if (!this._idleSave) this._idleSave = this.saves.load('empire')?.data ?? { current: REGIONS[0].id, regions: {} };
+    return this._idleSave;
+  }
+
+  async startIdle(regionId = null) {
+    this.engine.audio.start();
+    if (this.mode === 'idle') this.saveIdle();
+    this.quitWorld();
+    const store = this.idleSave;
+    const region = regionById(regionId ?? store.current) ?? REGIONS[0];
+    try {
+      this.ui.showLoading('Chargement des modèles 3D', 0);
+      await this.engine.modelsReady;
+      const saved = store.regions[region.id];
+      const game = new IdleGame(region, saved ?? {});
+      this.engine.suspended = true;
+      const world = new IdleWorld(this.engine, region, game);
+      await world.build((label, f) => this.ui.showLoading(label, f));
+      this.idle = game;
+      this.world = world;
+      this.mode = 'idle';
+      store.current = region.id;
+      this.engine.setWorld(world);
+      this.engine.suspended = false;
+      this.engine.paused = false; this.engine.simSpeed = 1;
+      this.ui.hideLoading();
+      this.ui.screen.classList.add('hidden');
+      this.idleUI = new IdleUI(document.getElementById('ui'), this, world, game);
+      if (saved?.savedAt) {
+        const off = game.offlineEarnings((Date.now() - saved.savedAt) / 1000);
+        if (off.seconds > 60 && off.amount > 0) this.idleUI.offlineModal(off.seconds, off.amount);
+      }
+      this.saveIdle();
+    } catch (e) {
+      console.error(e);
+      this.engine.suspended = false;
+      this.ui.hideLoading();
+      this.ui.toast(`Erreur de chargement : ${e.message}`, 'error');
+      this.ui.mainMenu();
+    }
+  }
+
+  saveIdle() {
+    if (this.mode !== 'idle' || !this.idle) return;
+    const store = this.idleSave;
+    store.regions[this.idle.region.id] = this.idle.serialize();
+    store.current = this.idle.region.id;
+    this.saves.save('empire', store);
+  }
+
+  quitIdle() {
+    this.saveIdle();
+    this.quitWorld();
+    this.ui.mainMenu();
   }
 
   // ------------------------------------------------------------------ mode Aiguilleur
@@ -217,6 +284,12 @@ class Game {
 
   _frame(dt) {
     const w = this.world; if (!w) return;
+    if (this.mode === 'idle') {
+      this.idleUI?.update(dt);
+      this.autosaveTimer += dt;
+      if (this.autosaveTimer > 15) { this.autosaveTimer = 0; this.saveIdle(); }
+      return;
+    }
     if (this.mode === 'arcade') {
       this.arcadeUI?.update();
       this.autosaveTimer += dt;
@@ -258,6 +331,7 @@ class Game {
 
   quitWorld() {
     this.arcadeUI?.dispose(); this.arcadeUI = null;
+    this.idleUI?.dispose(); this.idleUI = null; this.idle = null;
     if (!this.world) return;
     this.world.dispose();
     this.engine.world = null;

@@ -36,6 +36,20 @@ public/assets/            manifest.json + emplacements pour models/ et textures/
    (accélérable ×1 à ×60), puis les visuels sont mis à jour, puis la
    caméra, puis le rendu.
 
+## Jeu principal (`src/idle/`)
+
+- `IdleGame.js` : règles sans rendu ni DOM (cycle chargement → aller →
+  livraison → retour de chaque train, achats, chefs de gare, bonus, gains
+  hors ligne, quêtes). Entièrement testé (`tests/idle.test.js`).
+- `IdleWorld.js` : construit la région (terrain, un faisceau de voies par
+  ligne avec une voie par train, portiques, bâtiments par palier de niveau,
+  stocks) et place chaque `Train` réel à l'abscisse donnée par le modèle ;
+  le sens de marche est inversé au retour (véhicules retournés). Il cadre
+  la caméra sur toutes les lignes (lignes verticales en portrait).
+- `IdleUI.js` : marqueurs DOM projetés sur la scène, panneaux d'achat
+  reconstruits seulement quand un prix ou une possibilité d'achat change.
+- Sauvegarde `empire` : `{ current, regions: { id: état } }`.
+
 ## Voie et circulation
 
 - `TrackAlignment` : alignement en plan intégré élément par élément

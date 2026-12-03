@@ -15,7 +15,7 @@ npm install        # installe three, vite, vitest ; copie les décodeurs Draco/B
 npm run dev        # http://localhost:5173
 npm run build      # version de production dans dist/
 npm test           # tests unitaires (tracé, réseau, trains, économie, sauvegardes, import d'assets)
-npm run test:e2e   # tests navigateur (serveur de dev lancé) : écrans, import GLB/OBJ réel, sauvegarde
+npm run test:e2e   # tests navigateur (serveur de dev lancé) : écrans, import GLB/OBJ réel, sauvegarde, jeu principal au doigt
 npm run check:assets  # vérifie public/assets/manifest.json
 ```
 
@@ -31,7 +31,32 @@ détecte qu'elle ne peut pas exécuter le code source et redirige vers
 Après toute modification du code : `npm run build:pages`, puis commit du
 dossier `play/`.
 
-## Mode « Aiguilleur » (menu : Jouer — Aiguilleur)
+## Jeu principal (menu : Jouer)
+
+Jeu de gestion de lignes ferroviaires, jouable au doigt sur téléphone. Chaque
+ligne relie une station de production (mine, puits, scierie, gare…) à une
+station de livraison ; une voie par train, de vrais modèles 3D qui chargent
+sous un portique, roulent, déchargent et reviennent.
+
+- touchez la bulle verte d'une station de livraison pour encaisser ;
+- touchez le cercle d'une station de chargement pour accélérer le chargement ;
+- améliorez les stations (la recette double tous les 10 niveaux de la
+  livraison, le bâtiment et le stock grandissent), les locomotives, ajoutez
+  des trains (jusqu'à 4 par ligne), ouvrez de nouvelles lignes ;
+- recrutez un chef de gare : encaissement automatique, recettes multipliées,
+  100 % des gains pendant l'absence (40 % sans lui, 3 h au plus) ;
+- bonus ×2 gratuit pendant 5 minutes, disponible toutes les 30 minutes (pas
+  de publicité, pas d'achat) ;
+- quêtes en trois phases par région ; trois régions (Vallée de la Loue au
+  printemps, Hauts Plateaux enneigés, La grande métropole), chacune avec sa
+  caisse et ses lignes ; terminer une région ouvre la suivante.
+
+Équilibrage vérifié par un joueur automatique dans `tests/idle.test.js`
+(chaque région se termine entre 30 min et 3 h de jeu actif). Code :
+`src/idle/` (`IdleGame.js` = règles pures et testées, `IdleWorld.js` = monde
+3D, `IdleUI.js` = interface, `regions.js` = contenu).
+
+## Mode « Aiguilleur » (menu : Défi Aiguilleur)
 
 Jeu de gestion rapide sur une carte où trois lignes se croisent : touchez le
 bouton au-dessus d'un train pour l'arrêter ou le relancer et éviter les
